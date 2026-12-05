@@ -163,6 +163,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline
 .lbp{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 .lbhost{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px}
 .lbx{background:none;border:0;color:var(--muted);font-size:18px;padding:0 4px}
+.link.small{font-size:12px;margin-left:6px;text-transform:none;letter-spacing:0}
+#names{z-index:40}
+.nmlist{display:flex;flex-direction:column;gap:8px}.nmlist label{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:center}.nmlist i{width:14px;height:14px;border-radius:50%}
+.nmlist input,.lbren input{width:100%;box-sizing:border-box;min-width:0;background:#0f1218;border:1px solid var(--line);border-radius:6px;color:var(--fg);padding:9px 10px;font:inherit}
+#lbPlayers .lbren{display:flex;gap:6px;align-items:center}#lbPlayers .lbren button{flex:none}
 .stand{display:flex;flex-direction:column;gap:2px;margin-top:6px}
 .stand div{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;color:var(--fg);font-variant-numeric:tabular-nums}
 .stand .me{color:var(--signal)}
@@ -283,7 +288,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline
       </div>
 
       <div class="row2">
-        <div class="sect"><div class="lbl">Adversários</div>
+        <div class="sect"><div class="lbl">Adversários <button class="link small" id="openNames">mudar nomes</button></div>
           <div class="seg" id="segOpp"><button data-v="0" aria-pressed="false">0</button><button data-v="3" aria-pressed="false">3</button><button data-v="5" aria-pressed="true">5</button><button data-v="6" aria-pressed="false">6</button></div></div>
         <div class="sect" id="lapsBox"><div class="lbl">Voltas</div>
           <div class="lapsel"><button id="lapMinus" aria-label="Menos voltas">−</button><b id="lapN">2</b><button id="lapPlus" aria-label="Mais voltas">+</button></div></div>
@@ -337,7 +342,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline
       <p><b>Pilotos na sala</b></p>
       <div id="lbPlayers" class="lbp"></div>
       <div id="lbHost" class="lbhost">
-        <div class="lbl">Adversários do computador</div>
+        <div class="lbl">Adversários do computador <button class="link small" id="lbNames">mudar nomes</button></div>
         <div class="seg" id="lbBots"><button data-v="0">0</button><button data-v="2">2</button><button data-v="4">4</button><button data-v="6">6</button></div>
         <label class="tog"><input type="checkbox" id="lbChamp"> Campeonato: cada piloto escolhe etapas</label>
       </div>
@@ -351,6 +356,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline
       <p class="keys" id="lbNote"></p>
     </div>
     <div class="acts"><button id="lbLeave">Sair da sala</button><button class="pri" id="lbGo">Largar</button></div>
+  </div>
+</div>
+<div id="names" class="over" hidden>
+  <div class="card abt">
+    <header><b>Nomes dos adversários</b><span>Computador</span></header>
+    <div class="abody"><p>Mude como quiser os nomes dos pilotos do computador. Vale para as corridas sozinho e para as salas que você criar.</p><div id="namesList" class="nmlist"></div></div>
+    <div class="acts"><button class="pri" id="namesSave">Salvar</button><button id="namesReset">Restaurar nomes</button></div>
   </div>
 </div>
 <div id="about" class="over" hidden>
@@ -1065,6 +1077,9 @@ const COLORS=['#ffcc1f','#f2f2ee','#b9bec6','#1c1e22','#c8231b','#1f5fbf','#2f8f
 const carKey=()=>S.car==='F'?'F':S.model;
 const carLabel=()=>S.car==='F'?'Fórmula':MODELS.find(m=>m[0]===S.model)[1];
 const RIVALS=[['Ferreti','#e8443a'],['Brunardes','#2fb8b0'],['Ete','#f2f4f7'],['Renzo','#3c6ff0'],['Cristovão','#ff8a1f'],['Doug','#a05cff']];
+const RIVAL0=RIVALS.map(r=>r[0]);
+function loadRivals(){let v=[];try{v=JSON.parse(localStorage.getItem('rr-rivals')||'[]');}catch(e){}RIVALS.forEach((r,k)=>{const n=(v[k]||'').trim().slice(0,14);r[0]=n||RIVAL0[k];});}
+loadRivals();
 const S={car:'F',model:'hatch',color:'#ffcc1f',opp:5,laps:2,state:'menu',sound:true,tod:'dia',gfx:(matchMedia('(pointer:coarse)').matches?'leve':'alto'),cam:0};
 let race=null,deco=null;
 
@@ -1742,7 +1757,7 @@ function initMenu(){
     map.on('click',e=>{const i=PL.active;setPoint(i,e.latlng.lat,e.latlng.lng,e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5));reverseLabel(i);});
   }else{$('map').outerHTML='<p class="sum err">O mapa de pré-visualização não carregou. A busca por endereço continua funcionando.</p>';}
   $('abGeoTxt').textContent=ARC?'Esri (ArcGIS Location Platform).':'Photon/Komoot, Nominatim e OSRM (serviços públicos, uso pessoal).';
-  $('openAbout').onclick=()=>{$('about').hidden=false;};$('closeAbout').onclick=()=>{$('about').hidden=true;};
+  $('openAbout').onclick=()=>{$('about').hidden=false;};$('openNames').onclick=namesOpen;$('lbNames').onclick=namesOpen;$('namesSave').onclick=()=>namesSave(false);$('namesReset').onclick=()=>namesSave(true);$('names').onclick=e=>{if(e.target.id==='names')$('names').hidden=true;};$('closeAbout').onclick=()=>{$('about').hidden=true;};
   $('addStop').onclick=()=>{if(PL.pts.length>=6)return;PL.pts.splice(PL.pts.length-1,0,{q:'',lat:null,lon:null});PL.active=PL.pts.length-2;renderPts();const el=$('pt'+PL.active);if(el)el.focus();};
   $('swap').onclick=()=>{PL.pts.reverse();renderPts();refreshMarkers();reroute(true);};
   $('here').onclick=()=>{if(!navigator.geolocation){setSum('Este navegador não informa a localização. Digite o endereço.',true);return;}
@@ -1784,7 +1799,7 @@ function fbLoad(){if(window.firebase&&firebase.database)return Promise.resolve()
   const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=base+s;e.onload=ok;e.onerror=()=>no(new Error(s));document.head.appendChild(e);});
   return load('firebase-app-compat.js').then(()=>load('firebase-auth-compat.js')).then(()=>load('firebase-database-compat.js'));}
 async function mpConnect(){if(MP.db)return;if(!KEYS.firebase)throw new Error('cfg');await fbLoad();if(!firebase.apps.length)firebase.initializeApp(KEYS.firebase);
-  try{await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);}catch(e){}const c=await firebase.auth().signInAnonymously();MP.uid=c.user.uid;MP.db=firebase.database();const o=await MP.db.ref('.info/serverTimeOffset').once('value');MP.offset=o.val()||0;}
+  try{await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);}catch(e){}const c=await firebase.auth().signInAnonymously();MP.uid=c.user.uid;MP.db=firebase.database();const o=await MP.db.ref('.info/serverTimeOffset').once('value');MP.offset=o.val()||0;}
 const mpRef=p=>MP.db.ref('rooms/'+MP.code+(p?'/'+p:''));
 function encPoly(c){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';let o='',px=0,py=0;
   const e=v=>{v=v<0?-v*2-1:v*2;let s='';do{let d=v%32;v=Math.floor(v/32);if(v)d+=32;s+=A[d];}while(v);return s;};
@@ -1810,8 +1825,8 @@ function mpRenderLobby(){
   $('lbCode').textContent=MP.code;$('lbRoute').textContent=MP.meta.cls==='F'?'Fórmula':'Turismo';
   $('lbInfo').textContent=r.name+' · '+fmtKm(r.dist*(r.closed?r.laps:1))+(r.closed?' em '+r.laps+(r.laps>1?' voltas':' volta'):'');
   $('lbLink').value=location.origin+location.pathname+'?sala='+MP.code;
-  $('lbPlayers').innerHTML='';for(const [id,p] of ps){const d=document.createElement('div');const i=document.createElement('i');i.style.background=p.color||'#888';const n=document.createElement('span');
-    n.textContent=(p.name||'Piloto')+(id===MP.uid?' (você)':'');const s=document.createElement('small');const m=MODELS.find(x=>x[0]===p.type);s.textContent=(id===ps[0][0]?'anfitrião · ':'')+(p.type==='F'?'Fórmula':m?m[1]:'');d.append(i,n,s);$('lbPlayers').appendChild(d);}
+  if(!MP.renaming){$('lbPlayers').innerHTML='';}for(const [id,p] of (MP.renaming?[]:ps)){const d=document.createElement('div');const i=document.createElement('i');i.style.background=p.color||'#888';const n=document.createElement('span');
+    n.textContent=(p.name||'Piloto')+(id===MP.uid?' (você)':'');if(id===MP.uid){const e=document.createElement('button');e.className='link small';e.textContent='mudar nome';e.onclick=mpRenameUI;n.appendChild(e);}const s=document.createElement('small');const m=MODELS.find(x=>x[0]===p.type);s.textContent=(id===ps[0][0]?'anfitrião · ':'')+(p.type==='F'?'Fórmula':m?m[1]:'');d.append(i,n,s);$('lbPlayers').appendChild(d);}
   const m=MP.meta,run=champRun(),done=m.champ&&m.champ.on&&m.champ.done;
   $('lbHost').hidden=!MP.host;$('lbBots').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.v===(m.botN||0));b.disabled=!!run;});$('lbChamp').checked=!!m.champOn;$('lbChamp').disabled=!!run;
   if(!MP.host)$('lbInfo').textContent+=' · '+((m.botN||0)?(m.botN+' adversários do computador'):'sem adversários do computador')+(m.champOn?' · campeonato':'');
@@ -1863,6 +1878,16 @@ async function mpJoin(code){
 async function mpRejoin(){if(!MP.on||!MP.code||!MP.uid)return;try{const me=mpRef('players/'+MP.uid),cur=(await me.once('value')).val();
     if(!cur&&MP.meRec)await me.set(Object.assign({},MP.meRec,MP.lastMine?{stages:MP.lastMine.stages||null,color:MP.lastMine.color||MP.meRec.color,type:MP.lastMine.type||MP.meRec.type,name:MP.lastMine.name||MP.meRec.name}:{}));
     me.onDisconnect().remove();mpRef('pos/'+MP.uid).onDisconnect().remove();}catch(e){}}
+function mpRenameUI(){MP.renaming=true;const cur=((MP.players[MP.uid]||{}).name)||mpName();const box=$('lbPlayers');box.innerHTML='';
+  const d=document.createElement('div');d.className='lbren';const inp=document.createElement('input');inp.maxLength=14;inp.value=cur;inp.setAttribute('aria-label','Seu nome na sala');
+  const ok=document.createElement('button');ok.className='mpbtn';ok.textContent='OK';const no=document.createElement('button');no.className='link small';no.textContent='cancelar';
+  const done=async save=>{if(save){const v=inp.value.trim().slice(0,14)||cur;try{await mpRef('players/'+MP.uid+'/name').set(v);if(MP.meRec)MP.meRec.name=v;$('mpName').value=v;store.set('rr-name',v);}catch(e){mpNote('Não consegui mudar o nome. Confira a internet.',true);}}
+    MP.renaming=false;mpRenderLobby();};
+  ok.onclick=()=>done(true);no.onclick=()=>done(false);inp.onkeydown=e=>{if(e.key==='Enter')done(true);if(e.key==='Escape')done(false);};
+  d.append(inp,ok,no);box.appendChild(d);inp.focus();inp.select();}
+function namesOpen(){const L=$('namesList');L.innerHTML='';RIVALS.forEach((r,k)=>{const l=document.createElement('label');const i=document.createElement('i');i.style.background=r[1];const inp=document.createElement('input');inp.maxLength=14;inp.value=r[0];inp.placeholder=RIVAL0[k];inp.setAttribute('aria-label','Nome do adversário '+(k+1));l.append(i,inp);L.appendChild(l);});$('names').hidden=false;}
+function namesSave(reset){const ins=[...$('namesList').querySelectorAll('input')];const v=reset?[]:ins.map(x=>x.value.trim().slice(0,14));try{localStorage.setItem('rr-rivals',JSON.stringify(v));}catch(e){}loadRivals();
+  if(reset)ins.forEach((x,k)=>x.value=RIVAL0[k]);else $('names').hidden=true;}
 function mpPickStage(){MP.picking=true;$('lobby').hidden=true;$('mpInvite').hidden=false;$('mpInvite').innerHTML='Escolha o trajeto ou circuito da sua etapa e toque em <b>Confirmar etapa</b>. <button class="link" id="mpCancelPick">Cancelar</button>';
   $('mpCancelPick').onclick=mpEndPick;$('mpCreate').textContent='Confirmar etapa';$('menu').scrollTop=0;}
 function mpEndPick(){MP.picking=false;$('mpInvite').hidden=true;$('mpCreate').textContent='Criar sala';if(MP.meta)mpApplyRoute(MP.meta.route);$('lobby').hidden=false;mpRenderLobby();}
@@ -1879,7 +1904,7 @@ async function mpCreate(){
   }catch(e){mpNote(e.message==='cfg'?'O modo com amigos ainda não foi ativado neste jogo.':'Não consegui criar a sala. Confira a internet e tente de novo.',true);$('mpCreate').disabled=false;}
 }
 async function mpLeave(msg){
-  MP.picking=false;MP.known={};MP.meRec=null;MP.lastMine=null;const code=MP.code,uid=MP.uid,was=MP.on;MP.subs.forEach(f=>f());MP.subs=[];MP.on=false;MP.invite=null;$('lobby').hidden=true;
+  MP.picking=false;MP.renaming=false;MP.known={};MP.meRec=null;MP.lastMine=null;const code=MP.code,uid=MP.uid,was=MP.on;MP.subs.forEach(f=>f());MP.subs=[];MP.on=false;MP.invite=null;$('lobby').hidden=true;
   try{history.replaceState(history.state,'',location.pathname);}catch(e){}
   $('mpCreate').textContent='Criar sala';$('mpInvite').hidden=true;mpNote(msg||'Você saiu da sala.');
   if(was&&MP.db&&code){try{await MP.db.ref('rooms/'+code+'/players/'+uid).remove();await MP.db.ref('rooms/'+code+'/pos/'+uid).remove();
