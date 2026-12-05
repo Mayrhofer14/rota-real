@@ -685,33 +685,38 @@ function routeNear(x,z){if(!RT)return null;const l=RT.index.get(cellKey(Math.flo
   for(const q of l){const o=q*5,ax=RT.segs[o],az=RT.segs[o+1],dx=RT.segs[o+2]-ax,dz=RT.segs[o+3]-az,l2=dx*dx+dz*dz;let t=l2>0?((x-ax)*dx+(z-az)*dz)/l2:0;t=t<0?0:t>1?1:t;
     const px=ax+dx*t,pz=az+dz*t,d=Math.hypot(x-px,z-pz);if(!best||d<best.d){const L=Math.sqrt(l2)||1;best={d,px,pz,nx:dz/L,nz:-dx/L,side:Math.sign((x-px)*dz/L+(z-pz)*-dx/L)||1};}}return best;}
 function buildTrees(rec){
-  const d=rec.pix;rec.pix=null;rec.trees=false;if(!d)return;const hi=S.gfx==='alto',o=PR.origin(17,rec.tx,rec.ty),Sz=o[2],n=Math.max(8,Math.floor(Sz/5.5)),cap=hi?260:110;let list=[];
+  const d=rec.pix;rec.pix=null;rec.trees=false;if(!d)return;const hi=S.gfx==='alto',o=PR.origin(17,rec.tx,rec.ty),Sz=o[2],n=Math.max(8,Math.floor(Sz/7.5)),cap=hi?170:90;let list=[];const bl=treeBlds(o[0]-10,o[1]-10,o[0]+Sz+10,o[1]+Sz+10);
   const out=RT&&!RT.only?trackHW()+0.8+2.2:RT?trackHW()+1.2:0,moved=[];
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const h1=Math.abs(Math.sin(i*127.1+j*311.7+rec.tx*17.3)*43758.5453)%1,h2=Math.abs(Math.sin(i*269.5+j*183.3+rec.ty*7.1)*43758.5453)%1;
     const u=(i+0.2+h1*0.6)/n,v=(j+0.2+h2*0.6)/n,px=clamp(Math.round(u*256),2,253),py=clamp(Math.round(v*256),2,253);let r=0,g=0,b=0,s=0,s2=0;
     for(let a=-2;a<=2;a++)for(let q=-2;q<=2;q++){const k=((py+a)*256+px+q)*4,R=d[k],G=d[k+1],B=d[k+2];r+=R;g+=G;b+=B;const l=0.3*R+0.59*G+0.11*B;s+=l;s2+=l*l;}
-    r/=25;g/=25;b/=25;const lum=s/25,sd=Math.sqrt(Math.max(0,s2/25-lum*lum));if(!(g>r+6&&g>b+10)||!(sd>6.5||lum<68))continue;
-    let X=o[0]+u*Sz,Z=o[1]+v*Sz;
+    r/=25;g/=25;b/=25;const lum=s/25,sd=Math.sqrt(Math.max(0,s2/25-lum*lum));if(!(g>r+8&&g>b+12)||lum>135||!(sd>9||lum<58))continue;
+    let X=o[0]+u*Sz,Z=o[1]+v*Sz;if(nearBld(bl,X,Z,2.5))continue;
     // copa em cima da pista (vista de cima): a árvore vai para a calçada, e a copa e a sombra cobrem a rua
     const rn=out?routeNear(X,Z):null;let mv=false;
-    if(rn&&rn.d<out+0.6){if(RT.only)continue;const off=trackHW()+0.8+1.5;X=rn.px+rn.nx*off*rn.side;Z=rn.pz+rn.nz*off*rn.side;if(moved.some(m=>Math.hypot(m[0]-X,m[1]-Z)<7))continue;moved.push([X,Z]);mv=true;}
+    if(rn&&rn.d<out+0.6){if(RT.only)continue;const off=trackHW()+0.8+1.5;X=rn.px+rn.nx*off*rn.side;Z=rn.pz+rn.nz*off*rn.side;if(moved.some(m=>Math.hypot(m[0]-X,m[1]-Z)<13)||nearBld(bl,X,Z,3))continue;moved.push([X,Z]);mv=true;}
     if(!mv){const nr=nearest(X,Z);if(nr&&nr.d<nr.hw+1.4)continue;}
     if(W.stads&&W.stads.some(s=>Math.hypot(s.cx-X,s.cz-Z)<Math.sqrt(s.area)&&inPoly(s.p,s.p.length/2,X,Z)))continue;list.push([X-o[0],Z-o[1],r,g,b,h1,h2,H(X,Z),mv]);}
   if(list.length>cap){const keep=list.filter(q=>q[8]),rest=list.filter(q=>!q[8]),st=rest.length/Math.max(1,cap-keep.length),l2=keep.slice(0,cap);for(let k=0;l2.length<cap&&k<rest.length;k++)l2.push(rest[Math.floor(k*st)]||rest[k]);list=l2;}
   rec.trees=placeTrees(list,o[0],o[1],hi);}
+// construções já lidas do mapa nessa área (para não pôr árvore em cima de casa)
+function treeBlds(x0,z0,x1,z1){const out=[];for(const rec of W.vt.values()){if(!rec.units)continue;for(const un of rec.units.values()){if(un.ox>x1+256||un.ox+256<x0-256||un.oz>z1+256||un.oz+256<z0-256)continue;
+  for(const b of un.list)if(b.p&&b.p.length>=6&&b.cx>x0-60&&b.cx<x1+60&&b.cz>z0-60&&b.cz<z1+60)out.push(b);}}return out;}
+function nearBld(bl,x,z,m){for(const b of bl){const r=Math.sqrt(b.area||0)*0.75+m;if(Math.abs(b.cx-x)>r+20||Math.abs(b.cz-z)>r+20)continue;if(inPoly(b.p,b.p.length/2,x,z))return true;
+  const p=b.p,n=p.length/2;for(let i=0;i<n;i++){const j=(i+1)%n,ax=p[i*2],az=p[i*2+1],dx=p[j*2]-ax,dz=p[j*2+1]-az,l2=dx*dx+dz*dz;let t=l2?((x-ax)*dx+(z-az)*dz)/l2:0;t=t<0?0:t>1?1:t;if(Math.hypot(x-ax-dx*t,z-az-dz*t)<m)return true;}}return false;}
 function placeTrees(list,ox,oz,hi){if(!list.length)return false;const m=list.length;const tr=new THREE.InstancedMesh(TREE.trunk,TREE.bark,m),cp=new THREE.InstancedMesh(hi?TREE.hi:TREE.lo,TREE.leaf,m);cp.customDepthMaterial=TREE.leafDepth;
   const decal=!ENV.shadow&&TOD[S.tod].shadow>0,sh=decal?new THREE.InstancedMesh(TREE.shGeo,TREE.shMat,m):null;const sx=-SUNDIR.x/Math.max(0.3,SUNDIR.y),sz=-SUNDIR.z/Math.max(0.3,SUNDIR.y);
-  for(let k=0;k<m;k++){const q=list[k],hgt=5.5+q[5]*6,rad=2.4+q[6]*2.4,ang=q[5]*6.28;_tq.setFromAxisAngle(_ty,ang);
+  for(let k=0;k<m;k++){const q=list[k],hgt=4.5+q[5]*5,rad=1.7+q[6]*1.6,ang=q[5]*6.28;_tq.setFromAxisAngle(_ty,ang);
     _tv.set(q[0],q[7],q[1]);_ts.set(1+rad*0.08,hgt*0.62,1+rad*0.08);_tm.compose(_tv,_tq,_ts);tr.setMatrixAt(k,_tm);
-    const cy=hgt*0.58+rad*0.55;_tv.set(q[0],q[7]+cy,q[1]);_ts.set(rad*2,rad*1.7,rad*2);_tm.compose(_tv,_tq,_ts);cp.setMatrixAt(k,_tm);
+    const cy=hgt*0.58+rad*0.55;_tv.set(q[0],q[7]+cy,q[1]);_ts.set(rad*1.8,rad*1.55,rad*1.8);_tm.compose(_tv,_tq,_ts);cp.setMatrixAt(k,_tm);
     const tc=(v,f)=>Math.min(1,1+(v/255*f-1)*0.35);_tc.setRGB(tc(q[2],1.6),tc(q[3],1.5),tc(q[4],1.5));cp.setColorAt(k,_tc);
-    if(sh){const X=q[0]+sx*cy,Z=q[1]+sz*cy;_tq.set(0,0,0,1);_tv.set(X,H(X+ox,Z+oz)+0.24,Z);_ts.set(rad*2.3,1,rad*2.3*(1+Math.abs(sz)*0.3));_tm.compose(_tv,_tq,_ts);sh.setMatrixAt(k,_tm);}}
+    if(sh){const X=q[0]+sx*cy,Z=q[1]+sz*cy;_tq.set(0,0,0,1);_tv.set(X,H(X+ox,Z+oz)+0.24,Z);_ts.set(rad*2.1,1,rad*2.1*(1+Math.abs(sz)*0.3));_tm.compose(_tv,_tq,_ts);sh.setMatrixAt(k,_tm);}}
   const out=[tr,cp];if(sh){sh.renderOrder=-1;out.push(sh);}
   for(const im of out){im.position.set(ox,0,oz);im.castShadow=im!==sh;im.frustumCulled=false;W.group.add(im);}cp.instanceColor.needsUpdate=true;return out;}
 // para teste: árvores em pontos dados (coordenadas do mundo)
 function testTrees(pts){const L=pts.map(([x,z],k)=>[x,z,90,140,70,(k*0.37)%1,(k*0.61)%1,H(x,z),true]);placeTrees(L,0,0,S.gfx==='alto');return L.length;}
 function treesStep(){
-  if(W.mapMode)return;const now=performance.now();let vtOk=W.vtFail||!W.vtUrl;if(!vtOk)for(const r of W.vt.values())if(r.stage>=1){vtOk=true;break;}
+  if(W.mapMode)return;const now=performance.now();let vtOk=W.vtFail||!W.vtUrl;if(!vtOk)for(const r of W.vt.values())if(r.stage>=2){vtOk=true;break;}
   for(const rec of W.img[1].values()){if(rec.state===2&&rec.trees===undefined&&rec.pix&&(vtOk||now-rec.t>6000)){buildTrees(rec);return;}}
 }
 const clouds=(()=>{const cv=document.createElement('canvas');cv.width=256;cv.height=128;const c=cv.getContext('2d');let s=11;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
