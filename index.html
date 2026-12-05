@@ -686,7 +686,7 @@ function routeNear(x,z){if(!RT)return null;const l=RT.index.get(cellKey(Math.flo
     const px=ax+dx*t,pz=az+dz*t,d=Math.hypot(x-px,z-pz);if(!best||d<best.d){const L=Math.sqrt(l2)||1;best={d,px,pz,nx:dz/L,nz:-dx/L,side:Math.sign((x-px)*dz/L+(z-pz)*-dx/L)||1};}}return best;}
 function buildTrees(rec){
   const d=rec.pix;rec.pix=null;rec.trees=false;if(!d)return;const hi=S.gfx==='alto',o=PR.origin(17,rec.tx,rec.ty),Sz=o[2],n=Math.max(8,Math.floor(Sz/5.5)),cap=hi?260:110;let list=[];
-  const out=RT&&!RT.only?trackHW()+0.9+2.6:RT?trackHW()+1.2:0,moved=[];
+  const out=RT&&!RT.only?trackHW()+0.8+2.2:RT?trackHW()+1.2:0,moved=[];
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const h1=Math.abs(Math.sin(i*127.1+j*311.7+rec.tx*17.3)*43758.5453)%1,h2=Math.abs(Math.sin(i*269.5+j*183.3+rec.ty*7.1)*43758.5453)%1;
     const u=(i+0.2+h1*0.6)/n,v=(j+0.2+h2*0.6)/n,px=clamp(Math.round(u*256),2,253),py=clamp(Math.round(v*256),2,253);let r=0,g=0,b=0,s=0,s2=0;
     for(let a=-2;a<=2;a++)for(let q=-2;q<=2;q++){const k=((py+a)*256+px+q)*4,R=d[k],G=d[k+1],B=d[k+2];r+=R;g+=G;b+=B;const l=0.3*R+0.59*G+0.11*B;s+=l;s2+=l*l;}
@@ -694,7 +694,7 @@ function buildTrees(rec){
     let X=o[0]+u*Sz,Z=o[1]+v*Sz;
     // copa em cima da pista (vista de cima): a árvore vai para a calçada, e a copa e a sombra cobrem a rua
     const rn=out?routeNear(X,Z):null;let mv=false;
-    if(rn&&rn.d<out+0.6){if(RT.only)continue;const off=trackHW()+0.9+1.7;X=rn.px+rn.nx*off*rn.side;Z=rn.pz+rn.nz*off*rn.side;if(moved.some(m=>Math.hypot(m[0]-X,m[1]-Z)<7))continue;moved.push([X,Z]);mv=true;}
+    if(rn&&rn.d<out+0.6){if(RT.only)continue;const off=trackHW()+0.8+1.5;X=rn.px+rn.nx*off*rn.side;Z=rn.pz+rn.nz*off*rn.side;if(moved.some(m=>Math.hypot(m[0]-X,m[1]-Z)<7))continue;moved.push([X,Z]);mv=true;}
     if(!mv){const nr=nearest(X,Z);if(nr&&nr.d<nr.hw+1.4)continue;}
     if(W.stads&&W.stads.some(s=>Math.hypot(s.cx-X,s.cz-Z)<Math.sqrt(s.area)&&inPoly(s.p,s.p.length/2,X,Z)))continue;list.push([X-o[0],Z-o[1],r,g,b,h1,h2,H(X,Z),mv]);}
   if(list.length>cap){const keep=list.filter(q=>q[8]),rest=list.filter(q=>!q[8]),st=rest.length/Math.max(1,cap-keep.length),l2=keep.slice(0,cap);for(let k=0;l2.length<cap&&k<rest.length;k++)l2.push(rest[Math.floor(k*st)]||rest[k]);list=l2;}
@@ -1385,7 +1385,7 @@ const TRK=(()=>{let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/214748364
   const mat=(m,o)=>{const x=new THREE.MeshLambertMaterial(Object.assign({polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4},m));SHARED.add(x);return x;};
   return {asph:mat({map:T(A)}),mark:mat({color:0xeeeeea,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),kerb:mat({map:T(K)}),walk:mat({map:T(C)}),edge:mat({color:0x8d8c87,side:THREE.DoubleSide})};})();
 const TRKCH=40;
-function trackHW(){return RT.only?((PL.route&&PL.route.hw)||7.5):5.6;}
+function trackHW(){return RT.only?((PL.route&&PL.route.hw)||7.5):4.8;}
 // ponto deslocado para o lado; no lado de dentro de curva fechada o deslocamento é limitado para a malha não se dobrar
 function trkPt(i,d,o){const a=ri(i-1),b=ri(i+1),dth=wrapA(RT.head[b]-RT.head[a]);if(dth&&Math.sign(d)===Math.sign(dth)){const R=8/Math.abs(dth);if(Math.abs(d)>R*0.85)d=Math.sign(d)*R*0.85;}
   const h=RT.head[i];o[0]=RT.px[i]+Math.cos(h)*d;o[1]=RT.pz[i]-Math.sin(h)*d;return o;}
@@ -1400,7 +1400,7 @@ function buildTrackChunk(c){const hw=trackHW(),street=!RT.only,a0=c*TRKCH,nC=RT.
   const wall=(gi,i,j,d,y0,y1)=>{trkPt(i,d,_a);trkPt(j,d,_c);const g=G[gi],ha=H(_a[0],_a[1]),hc=H(_c[0],_c[1]);const f=d>0;
     const P1=[_a[0],ha+y0,_a[1]],P2=[_a[0],ha+y1,_a[1]],P3=[_c[0],hc+y0,_c[1]],P4=[_c[0],hc+y1,_c[1]];
     if(f)g.p.push(...P1,...P3,...P2,...P2,...P3,...P4);else g.p.push(...P1,...P2,...P3,...P2,...P4,...P3);for(let q=0;q<6;q++)g.u.push(0,0);};
-  const K=0.9,WK=2.6;
+  const K=0.8,WK=2.2;
   for(let k=0;k<nC;k++){const i=ri(a0+k),j=ri(a0+k+1),v0=(a0+k)*4,v1=v0+4;
     strip(0,i,j,-hw,hw,0.03,0.03,[0,hw*2/7,v0/7,v1/7]);                                                    // asfalto
     for(const sd of[-1,1]){const e0=sd*(hw-0.42),e1=sd*(hw-0.28);strip(1,i,j,Math.min(e0,e1),Math.max(e0,e1),0.045,0.045,[0,0,0,0]);   // linha de borda
