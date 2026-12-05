@@ -928,7 +928,11 @@ function vtParse(rec,u,gen,k){
       const q=new Float32Array(n*2);let cx=0,cz=0;for(let i=0;i<n;i++){const src=a>0?i:n-1-i;q[i*2]=ox+p[src*2]*sc;q[i*2+1]=oz+p[src*2+1]*sc;cx+=q[i*2];cz+=q[i*2+1];}cx/=n;cz/=n;
       let cov=0;near(cx,cz,b=>{if(b.kind!=='stadium'&&inPoly(q,n,b.cx,b.cz))cov+=b.area;});const hs=Math.abs(Math.sin(cx*12.9898+cz*78.233)*43758.5453)%1;
       let pt=null;for(const P of pitches)if(P.area>3000&&P.area<14000&&inPoly(q,n,P.cx,P.cz)&&(!pt||P.area>pt.area))pt=P;
-      if(cov<0.25*area&&pt){const ob=obb(pt.q,pt.n);if(ob){const st={kind:'stadium',pitch:ob,cx:ob.cx,cz:ob.cz,hs,h:24};const ring=stadRing(ob,40,36,48);st.p=ring;st.area=polyArea(ring,ring.length/2);addTo(st);stadiums.push(st);continue;}}
+      if(pt){const ob=obb(pt.q,pt.n);if(ob){
+        // blocos do mapa que formam as arquibancadas (em volta do gramado) saem; o estádio é montado no lugar, com a altura deles
+        let mh=0;const inBowl=b=>{if(b.kind==='stadium'||b.kind==='fuel'||!inPoly(q,n,b.cx,b.cz))return false;const dx=b.cx-ob.cx,dz=b.cz-ob.cz,al=Math.abs(dx*ob.ux+dz*ob.uz),sd=Math.abs(-dx*ob.uz+dz*ob.ux);return al<ob.a+46&&sd<ob.b+42;};
+        const ux0=Math.floor(ob.cx/256),uz0=Math.floor(ob.cz/256);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const un=units.get(cellKey(ux0+i,uz0+j));if(!un)continue;un.list=un.list.filter(b=>{if(inBowl(b)){mh=Math.max(mh,b.h||0);return false;}return true;});}
+        const st={kind:'stadium',pitch:ob,cx:ob.cx,cz:ob.cz,hs,h:clamp(mh||24,14,40)};const ring=stadRing(ob,40,36,48);st.p=ring;st.area=polyArea(ring,ring.length/2);addTo(st);stadiums.push(st);continue;}}
       if(cov<0.25*area&&area<40000){const st={p:q,h:13+hs*9,cx,cz,hs,area,kind:'stadium'};addTo(st);stadiums.push(st);}else stadiums.push({p:q,cx,cz,area,kind:'zone'});}}
     for(const st of stadiums)W.stads.push(st);
     const PO=TL.poi,seenPoi=new Map();
@@ -1049,7 +1053,7 @@ function buildStadium2(b,un,G,quad,tri,box){const ob=b.pitch,yb=H(ob.cx,ob.cz),y
   const R0=stadRing(ob,7,6,N),R1=stadRing(ob,22,20,N),R2=stadRing(ob,25,23,N),R3=stadRing(ob,40,36,N),RR=stadRing(ob,27,25,N);
   const L=(r,i)=>[r[i*2]-un.ox,r[i*2+1]-un.oz];const team=[[0.12,0.45,0.25],[0.15,0.3,0.7],[0.75,0.14,0.14],[0.9,0.9,0.9],[0.12,0.12,0.14]][Math.floor(b.hs*71)%5];
   const seat=(r1,r2,i,j)=>{const x=(r1[i*2]+r2[j*2])/2,z=(r1[i*2+1]+r2[j*2+1])/2;if(sampleColor(x,z,_c)===1)return [Math.min(1,_c[0]*1.15),Math.min(1,_c[1]*1.15),Math.min(1,_c[2]*1.15)];return team;};
-  const con=[0.8,0.79,0.76],dark=[0.36,0.37,0.4],white=[0.96,0.96,0.95],y1=yb+10,y3=yb+24;
+  const con=[0.8,0.79,0.76],dark=[0.36,0.37,0.4],white=[0.96,0.96,0.95],y3=yb+(b.h||24),y1=yb+(b.h||24)*0.42;
   for(let i=0;i<N;i++){const j=(i+1)%N,a0=L(R0,i),c0=L(R0,j),a1=L(R1,i),c1=L(R1,j),a2=L(R2,i),c2=L(R2,j),a3=L(R3,i),c3=L(R3,j),ar=L(RR,i),cr=L(RR,j);
     const len0=Math.hypot(c0[0]-a0[0],c0[1]-a0[1]),len3=Math.hypot(c3[0]-a3[0],c3[1]-a3[1]);
     quad(4,[c0[0],y0,c0[1]],[c0[0],yb+1.3,c0[1]],[a0[0],yb+1.3,a0[1]],[a0[0],y0,a0[1]],dark);                                       // mureta do gramado
