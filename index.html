@@ -592,6 +592,15 @@ const FAC=(()=>{let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return s
       a.fillStyle='#d8d2c6';a.fillRect(x-10,y+h+6,w+20,6);lit(b,x,y,w,h,on?1:0);}
     a.fillStyle='#6b4a33';a.fillRect(196,96,70,140);a.fillStyle='#5a3d2a';a.fillRect(202,102,58,128);a.fillStyle='#d9b26b';a.fillRect(248,170,5,5);
     out.house=[T(A),T(B)];}
+  // térreo comercial: 3 lojas por ladrilho (12 m x 4,2 m), toldo colorido, vitrines e portas
+  {const A=mk(768,256),B=mk(768,256),a=A.getContext('2d'),b=B.getContext('2d');b.fillStyle='#000';b.fillRect(0,0,768,256);const aw=['#b3202a','#1f6f3f','#1f4fa0','#e08a1a','#f2f2ee','#5a2a7a','#c8a020','#2a2a2a'];
+    for(let s=0;s<3;s++){const x=s*256;a.fillStyle=['#3a3d42','#5b4636','#d8d4cc','#2f3a45'][Math.floor(rnd()*4)];a.fillRect(x,0,256,256);
+      const ac=aw[Math.floor(rnd()*aw.length)];a.fillStyle=ac;a.fillRect(x+6,24,244,30);a.fillStyle='rgba(255,255,255,0.25)';for(let k=0;k<244;k+=24)a.fillRect(x+6+k,24,12,30);a.fillStyle='rgba(0,0,0,0.35)';a.fillRect(x+6,52,244,4);
+      glassG(a,x+14,64,150,170);a.fillStyle='rgba(255,255,255,0.12)';a.beginPath();a.moveTo(x+14,64);a.lineTo(x+70,64);a.lineTo(x+20,234);a.lineTo(x+14,234);a.fill();
+      for(let k=0;k<6;k++){a.fillStyle='hsl('+Math.floor(rnd()*360)+',35%,'+(45+rnd()*25)+'%)';a.fillRect(x+24+rnd()*120,170+rnd()*40,10+rnd()*16,14+rnd()*20);}
+      a.fillStyle='#1d2026';a.fillRect(x+178,70,62,164);glassG(a,x+184,76,50,150);a.fillStyle='#c9c4ba';a.fillRect(x,234,256,22);
+      b.fillStyle='#ffd9a0';b.globalAlpha=0.85;b.fillRect(x+14,64,150,170);b.fillRect(x+184,76,50,150);b.globalAlpha=1;}
+    noise(a,768,256,0.05);out.shop=[T(A),T(B)];}
   // telha cerâmica (fileiras)
   {const A=mk(256,256),a=A.getContext('2d');a.fillStyle='#ffffff';a.fillRect(0,0,256,256);
     for(let y=0;y<256;y+=32){const g=a.createLinearGradient(0,y,0,y+32);g.addColorStop(0,'rgba(0,0,0,0.0)');g.addColorStop(0.8,'rgba(0,0,0,0.18)');g.addColorStop(1,'rgba(0,0,0,0.38)');a.fillStyle=g;a.fillRect(0,y,256,32);
@@ -602,7 +611,8 @@ const mkWall=f=>new THREE.MeshLambertMaterial({vertexColors:true,map:f[0],emissi
 const WALLS=[mkWall(FAC.conc),mkWall(FAC.glass),mkWall(FAC.brick),mkWall(FAC.house)];
 const tileMat=new THREE.MeshLambertMaterial({vertexColors:true,map:FAC.tile,side:THREE.DoubleSide});
 // tamanho do ladrilho de textura (largura, altura) por material
-const WALLUV=[[12.8,12.8],[12.8,12.8],[12.8,12.8],[7,3]];
+const WALLUV=[[12.8,12.8],[12.8,12.8],[12.8,12.8],[7,3]];const SHOPMAT=mkWall(FAC.shop);SHARED.add(SHOPMAT);
+const FACEPAL=[[.94,.91,.85],[.97,.96,.93],[.86,.87,.88],[.95,.88,.74],[.93,.81,.72],[.83,.87,.91],[.9,.84,.78],[.8,.78,.74]];
 const HOUSECOL=[[.97,.95,.9],[.98,.92,.78],[.86,.92,.96],[.96,.84,.76],[.88,.94,.86],[.95,.95,.95],[.99,.88,.82],[.9,.86,.8]];
 const TILECOL=[[.66,.33,.22],[.58,.27,.19],[.72,.4,.26],[.36,.36,.38],[.5,.36,.29]];
 
@@ -730,7 +740,7 @@ function applyTOD(){
   for(let i=0;i<p.count;i++){tmp.copy(HAZE).lerp(top,Math.pow(clamp(p.getY(i)/3000,0,1),0.55));c.setXYZ(i,tmp.r,tmp.g,tmp.b);}c.needsUpdate=true;
   hemi.color.set(t.hemi[0]);hemi.groundColor.set(t.hemi[1]);hemi.intensity=t.hemi[2];sun.color.set(t.sun[0]);sun.intensity=t.sun[1];SUNDIR.set(t.sun[2],t.sun[3],t.sun[4]).normalize();
   ENV.ground.set(t.ground);ENV.night=t.night;ENV.shadow=hi&&t.shadow>0;renderer.shadowMap.enabled=ENV.shadow;sun.castShadow=ENV.shadow;shadowPlane.visible=ENV.shadow;shadowPlane.material.opacity=t.shadow;
-  sun.shadow.mapSize.set(2048,2048);WALLS.forEach(m=>{m.emissiveIntensity=t.night>=1?1:t.night*0.35;m.needsUpdate=true;});tileMat.needsUpdate=roofMat.needsUpdate=TREE.leaf.needsUpdate=TREE.bark.needsUpdate=true;stars.visible=t.night>=1;
+  sun.shadow.mapSize.set(2048,2048);[...WALLS,SHOPMAT].forEach(m=>{m.emissiveIntensity=t.night>=1?1:t.night*0.35;m.needsUpdate=true;});tileMat.needsUpdate=roofMat.needsUpdate=TREE.leaf.needsUpdate=TREE.bark.needsUpdate=true;stars.visible=t.night>=1;
   clouds.userData.mat.color.set(t.night>=1?0x2a3350:t.night>0?0xffc9a0:0xffffff);clouds.userData.mat.opacity=t.night>=1?0.35:0.9;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,hi?1.75:1.15));onResize();
   if(envTex)envTex.dispose();envTex=pmrem.fromScene(envScene,0.04).texture;scene.environment=envTex;
@@ -909,13 +919,17 @@ function vtParse(rec,u,gen,k){
     const addTo=b=>{const ux=Math.floor(b.cx/256),uz=Math.floor(b.cz/256),uk=cellKey(ux,uz);let un=units.get(uk);if(!un){un={ox:ux*256,oz:uz*256,list:[],mesh:null,seen:0};units.set(uk,un);}un.list.push(b);};
     const near=(x,z,fn)=>{const ux=Math.floor(x/256),uz=Math.floor(z/256);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const un=units.get(cellKey(ux+i,uz+j));if(un)for(const b of un.list)fn(b);}};
     // estádios (área do mapa) e nomes de lugares
-    const stadiums=[];const LU=TL.landuse;
+    const stadiums=[];const LU=TL.landuse;const pitches=[];
+    if(LU){const sc=S/LU.extent;for(const f of LU.features){if(f.type!==3||f.props.class!=='pitch')continue;const p=f.parts[0];if(!p||p.length<8)continue;const n=p.length/2,q=new Float32Array(n*2);let cx=0,cz=0,a=0;
+      for(let i=0;i<n;i++){q[i*2]=ox+p[i*2]*sc;q[i*2+1]=oz+p[i*2+1]*sc;cx+=q[i*2];cz+=q[i*2+1];}for(let i=0;i<n;i++){const j=(i+1)%n;a+=q[i*2]*q[j*2+1]-q[j*2]*q[i*2+1];}pitches.push({q,n,cx:cx/n,cz:cz/n,area:Math.abs(a)/2});}}
     if(LU){const sc=S/LU.extent;for(const f of LU.features){if(f.type!==3||f.props.class!=='stadium')continue;let best=null;
       for(const p of f.parts){const n=p.length/2;if(n<4)continue;let a=0;for(let i=0;i<n;i++){const j=(i+1)%n;a+=p[i*2]*p[j*2+1]-p[j*2]*p[i*2+1];}if(!best||Math.abs(a)>Math.abs(best.a))best={p,a,n};}
       if(!best)continue;const {p,a,n}=best,area=Math.abs(a)*0.5*sc*sc;if(area<1500||area>250000)continue;
       const q=new Float32Array(n*2);let cx=0,cz=0;for(let i=0;i<n;i++){const src=a>0?i:n-1-i;q[i*2]=ox+p[src*2]*sc;q[i*2+1]=oz+p[src*2+1]*sc;cx+=q[i*2];cz+=q[i*2+1];}cx/=n;cz/=n;
       let cov=0;near(cx,cz,b=>{if(b.kind!=='stadium'&&inPoly(q,n,b.cx,b.cz))cov+=b.area;});const hs=Math.abs(Math.sin(cx*12.9898+cz*78.233)*43758.5453)%1;
-      if(cov<0.25*area){const st={p:q,h:13+hs*9,cx,cz,hs,area,kind:'stadium'};addTo(st);stadiums.push(st);}else stadiums.push({p:q,cx,cz,area,kind:'zone'});}}
+      let pt=null;for(const P of pitches)if(P.area>3000&&P.area<14000&&inPoly(q,n,P.cx,P.cz)&&(!pt||P.area>pt.area))pt=P;
+      if(cov<0.25*area&&pt){const ob=obb(pt.q,pt.n);if(ob){const st={kind:'stadium',pitch:ob,cx:ob.cx,cz:ob.cz,hs,h:24};const ring=stadRing(ob,40,36,48);st.p=ring;st.area=polyArea(ring,ring.length/2);addTo(st);stadiums.push(st);continue;}}
+      if(cov<0.25*area&&area<40000){const st={p:q,h:13+hs*9,cx,cz,hs,area,kind:'stadium'};addTo(st);stadiums.push(st);}else stadiums.push({p:q,cx,cz,area,kind:'zone'});}}
     for(const st of stadiums)W.stads.push(st);
     const PO=TL.poi,seenPoi=new Map();
     if(PO){const sc=S/PO.extent;for(const f of PO.features){if(f.type!==1||!f.parts[0])continue;const cat=POICAT[f.props.subclass]||POICAT[f.props.class];const nm=f.props.name||f.props['name:latin'];if(!cat||!nm)continue;
@@ -951,7 +965,7 @@ function tunnelFor(b){
   return segs.length?{segs,y}:null;
 }
 function buildUnit(un){
-  const G=[0,1,2,3,4,5].map(()=>({p:[],n:[],c:[],u:[]}));     // 0-3 fachadas, 4 telhado liso, 5 telha
+  const G=[0,1,2,3,4,5,6].map(()=>({p:[],n:[],c:[],u:[]}));     // 0-3 fachadas, 4 telhado liso, 5 telha, 6 térreo comercial
   const tri=(gi,a,b,c,col,ua,ub,uc)=>{const g=G[gi];const e1x=b[0]-a[0],e1y=b[1]-a[1],e1z=b[2]-a[2],e2x=c[0]-a[0],e2y=c[1]-a[1],e2z=c[2]-a[2];
     let nx=e1y*e2z-e1z*e2y,ny=e1z*e2x-e1x*e2z,nz=e1x*e2y-e1y*e2x;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
     g.p.push(...a,...b,...c);for(let i=0;i<3;i++){g.n.push(nx,ny,nz);g.c.push(col[0],col[1],col[2]);}g.u.push(...(ua||[0,0]),...(ub||[0,0]),...(uc||[0,0]));};
@@ -985,15 +999,19 @@ function buildUnit(un){
     let col,gi=b.fac;
     if(b.kind==='house'){col=HOUSECOL[Math.floor(b.hs*997)%HOUSECOL.length];}
     else{let cr,cg,cb;if(sampleColor(b.cx,b.cz,_c)===1){cr=_c[0];cg=_c[1];cb=_c[2];}else{const q=PAL[Math.floor(b.hs*PAL.length)%PAL.length];cr=q[0]*.8;cg=q[1]*.8;cb=q[2]*.8;}
-      const k=gi===1?0.85:0.6+b.hs*0.2;col=[cr+(0.95-cr)*k,cg+(0.94-cg)*k,cb+(0.92-cb)*k];if(gi===1)col=[col[0]*0.95,col[1]*0.98,col[2]*1.02];}
+      const k=gi===1?0.85:0.6+b.hs*0.2;col=[cr+(0.95-cr)*k,cg+(0.94-cg)*k,cb+(0.92-cb)*k];if(gi===1)col=[col[0]*0.95,col[1]*0.98,col[2]*1.02];else{const f=FACEPAL[Math.floor(b.hs*53)%FACEPAL.length];col=[col[0]*0.4+f[0]*0.6,col[1]*0.4+f[1]*0.6,col[2]*0.4+f[2]*0.6];}}
+    const shop=b.kind!=='house'&&!tun&&b.area>120&&b.h>=7&&b.h<90&&((b.hs*13.7)%1)<0.75;
     const [uw,uh]=WALLUV[gi];let acc=Math.floor(b.hs*9)*uw/(gi===3?2:4);const contour=[];
     for(let i=0;i<n;i++){const j=(i+1)%n;const ax=p[i*2]-un.ox,az=p[i*2+1]-un.oz,bx=p[j*2]-un.ox,bz=p[j*2+1]-un.oz;contour.push(new THREE.Vector2(ax,az));
       const len=Math.hypot(bx-ax,bz-az);if(len<0.05)continue;const u0=acc/uw,u1=(acc+len)/uw,v0=(y0-yb)/uh,v1=(top-yb)/uh;acc+=len;
-      const g=G[gi],nx=(bz-az)/len,nz=-(bx-ax)/len;g.p.push(ax,y0,az, bx,top,bz, bx,y0,bz, ax,y0,az, ax,top,az, bx,top,bz);
-      g.u.push(u0,v0,u1,v1,u1,v0,u0,v0,u0,v1,u1,v1);for(let q=0;q<6;q++){const f=(q===0||q===2||q===3)?0.62:1;g.n.push(nx,0,nz);g.c.push(col[0]*f,col[1]*f,col[2]*f);}}
+      const nx=(bz-az)/len,nz=-(bx-ax)/len;
+      const wq=(gg,ya,yb2,ua,ub,va,vb,cc,shade)=>{const g=G[gg];g.p.push(ax,ya,az, bx,yb2,bz, bx,ya,bz, ax,ya,az, ax,yb2,az, bx,yb2,bz);g.u.push(ua,va,ub,vb,ub,va,ua,va,ua,vb,ub,vb);
+        for(let q=0;q<6;q++){const f=shade&&(q===0||q===2||q===3)?0.62:1;g.n.push(nx,0,nz);g.c.push(cc[0]*f,cc[1]*f,cc[2]*f);}};
+      if(shop&&len>3){const ys=yb+4.2,su=(acc-len)/12;wq(6,y0,ys,su,su+len/12,(y0-yb)/4.2,1,[1,1,1],false);wq(gi,ys,top,u0,u1,0,(top-ys)/uh,col,false);}
+      else wq(gi,y0,top,u0,u1,v0,v1,col,true);}
     // telhado
     const ob=b.kind==='house'&&!tun&&n<=14?obb(p,n):null,rect=ob?b.area/(4*ob.a*ob.b):0;
-    if(ob&&rect>0.8){let rcol;if(sampleColor(b.cx,b.cz,_c)===1){const q=TILECOL[Math.floor(b.hs*31)%TILECOL.length];rcol=[_c[0]*0.55+q[0]*0.45,_c[1]*0.55+q[1]*0.45,_c[2]*0.55+q[2]*0.45];}else rcol=TILECOL[Math.floor(b.hs*31)%TILECOL.length];
+    if(ob&&rect>0.72){let rcol;if(sampleColor(b.cx,b.cz,_c)===1){const q=TILECOL[Math.floor(b.hs*31)%TILECOL.length];rcol=[_c[0]*0.55+q[0]*0.45,_c[1]*0.55+q[1]*0.45,_c[2]*0.55+q[2]*0.45];}else rcol=TILECOL[Math.floor(b.hs*31)%TILECOL.length];
       const A=ob.a+0.35,B=ob.b+0.35,rh=Math.min(B*0.5,2.4),U=[ob.ux,ob.uz],V=[-ob.uz,ob.ux],c=[ob.cx-un.ox,ob.cz-un.oz],r=Math.max(0,A-B);
       const P=(a,bb,y)=>[c[0]+U[0]*a+V[0]*bb,y,c[1]+U[1]*a+V[1]*bb],ye=top,yr=top+rh;
       const Q1=P(A,B,ye),Q2=P(-A,B,ye),Q3=P(-A,-B,ye),Q4=P(A,-B,ye),R1=P(r,0,yr),R2=P(-r,0,yr);
@@ -1019,11 +1037,36 @@ function buildUnit(un){
   const total=G.reduce((s,g)=>s+g.p.length,0);if(!total&&!signs.length){un.mesh=false;return;}
   const g=new THREE.BufferGeometry(),P=[],N=[],Cc=[],Uu=[];let s=0;G.forEach((q,i)=>{const c=q.p.length/3;if(!c)return;g.addGroup(s,c,i);s+=c;P.push(...q.p);N.push(...q.n);Cc.push(...q.c);Uu.push(...q.u);});
   g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(Uu,2));
-  const m=new THREE.Mesh(g,[...WALLS,roofMat,tileMat]);m.position.set(un.ox,0,un.oz);m.castShadow=m.receiveShadow=true;
+  const m=new THREE.Mesh(g,[...WALLS,roofMat,tileMat,SHOPMAT]);m.position.set(un.ox,0,un.oz);m.castShadow=m.receiveShadow=true;
   for(const sm of signs)m.add(sm);W.group.add(m);un.mesh=m;
 }
 // estádio: arquibancada inclinada + cobertura, quando o mapa não traz os prédios do estádio
-function buildStadium(b,un,G,quad,tri,box){const p=b.p,n=p.length/2,yb=H(b.cx,b.cz),y0=yb-3,yi=yb+2.6,yo=yb+b.h,cx=b.cx,cz=b.cz;
+// anel em forma de retângulo arredondado em volta do gramado (pontos no mesmo ângulo em todos os anéis, para ligar as faixas)
+function stadRing(ob,ea,eb,N){const A=ob.a+ea,B=ob.b+eb,out=new Float32Array(N*2);for(let i=0;i<N;i++){const t=i/N*Math.PI*2,c=Math.cos(t),s=Math.sin(t),x=A*Math.sign(c)*Math.pow(Math.abs(c),0.4),y=B*Math.sign(s)*Math.pow(Math.abs(s),0.4);
+  out[i*2]=ob.cx+ob.ux*x-ob.uz*y;out[i*2+1]=ob.cz+ob.uz*x+ob.ux*y;}if(polySigned(out)<0){const r=new Float32Array(N*2);for(let i=0;i<N;i++){r[i*2]=out[(N-1-i)*2];r[i*2+1]=out[(N-1-i)*2+1];}return r;}return out;}
+function polySigned(p){let a=0;const n=p.length/2;for(let i=0;i<n;i++){const j=(i+1)%n;a+=p[i*2]*p[j*2+1]-p[j*2]*p[i*2+1];}return a/2;}
+function buildStadium2(b,un,G,quad,tri,box){const ob=b.pitch,yb=H(ob.cx,ob.cz),y0=yb-3,N=48;
+  const R0=stadRing(ob,7,6,N),R1=stadRing(ob,22,20,N),R2=stadRing(ob,25,23,N),R3=stadRing(ob,40,36,N),RR=stadRing(ob,27,25,N);
+  const L=(r,i)=>[r[i*2]-un.ox,r[i*2+1]-un.oz];const team=[[0.12,0.45,0.25],[0.15,0.3,0.7],[0.75,0.14,0.14],[0.9,0.9,0.9],[0.12,0.12,0.14]][Math.floor(b.hs*71)%5];
+  const seat=(r1,r2,i,j)=>{const x=(r1[i*2]+r2[j*2])/2,z=(r1[i*2+1]+r2[j*2+1])/2;if(sampleColor(x,z,_c)===1)return [Math.min(1,_c[0]*1.15),Math.min(1,_c[1]*1.15),Math.min(1,_c[2]*1.15)];return team;};
+  const con=[0.8,0.79,0.76],dark=[0.36,0.37,0.4],white=[0.96,0.96,0.95],y1=yb+10,y3=yb+24;
+  for(let i=0;i<N;i++){const j=(i+1)%N,a0=L(R0,i),c0=L(R0,j),a1=L(R1,i),c1=L(R1,j),a2=L(R2,i),c2=L(R2,j),a3=L(R3,i),c3=L(R3,j),ar=L(RR,i),cr=L(RR,j);
+    const len0=Math.hypot(c0[0]-a0[0],c0[1]-a0[1]),len3=Math.hypot(c3[0]-a3[0],c3[1]-a3[1]);
+    quad(4,[c0[0],y0,c0[1]],[c0[0],yb+1.3,c0[1]],[a0[0],yb+1.3,a0[1]],[a0[0],y0,a0[1]],dark);                                       // mureta do gramado
+    const s1=Math.hypot(y1-yb-1.3,Math.hypot(a1[0]-a0[0],a1[1]-a0[1])),s3=Math.hypot(y3-y1-1.5,Math.hypot(a3[0]-a2[0],a3[1]-a2[1]));
+    quad(5,[c0[0],yb+1.3,c0[1]],[c1[0],y1,c1[1]],[a1[0],y1,a1[1]],[a0[0],yb+1.3,a0[1]],seat(R0,R1,i,j),[[len0/2,0],[len0/2,s1/0.8],[0,s1/0.8],[0,0]]);   // anel inferior
+    quad(4,[c1[0],y1,c1[1]],[c2[0],y1,c2[1]],[a2[0],y1,a2[1]],[a1[0],y1,a1[1]],con);                                              // corredor
+    quad(4,[c2[0],y1,c2[1]],[c2[0],y1+1.5,c2[1]],[a2[0],y1+1.5,a2[1]],[a2[0],y1,a2[1]],dark);
+    quad(5,[c2[0],y1+1.5,c2[1]],[c3[0],y3,c3[1]],[a3[0],y3,a3[1]],[a2[0],y1+1.5,a2[1]],seat(R2,R3,i,j),[[len3/2,0],[len3/2,s3/0.8],[0,s3/0.8],[0,0]]);  // anel superior
+    quad(4,[a3[0],y0,a3[1]],[a3[0],y3-3,a3[1]],[c3[0],y3-3,c3[1]],[c3[0],y0,c3[1]],con);quad(4,[a3[0],y3-3,a3[1]],[a3[0],y3+1.2,a3[1]],[c3[0],y3+1.2,c3[1]],[c3[0],y3-3,c3[1]],team);   // fachada + faixa
+    if(i%2===0)box(4,a3[0],y0,a3[1],1.1,y3-y0-3,1.1,Math.atan2(c3[0]-a3[0],c3[1]-a3[1]),[0.7,0.7,0.68]);                         // pilares da fachada
+    // cobertura sobre o anel superior nas laterais compridas
+    const mx=(a3[0]+c3[0])/2+un.ox-ob.cx,mz=(a3[1]+c3[1])/2+un.oz-ob.cz,along=Math.abs(mx*ob.ux+mz*ob.uz),side=Math.abs(-mx*ob.uz+mz*ob.ux);
+    if(side>ob.b+20&&along<ob.a+8){quad(4,[a3[0],y3+6,a3[1]],[ar[0],y3+3.5,ar[1]],[cr[0],y3+3.5,cr[1]],[c3[0],y3+6,c3[1]],white);quad(4,[a3[0],y3+5.7,a3[1]],[c3[0],y3+5.7,c3[1]],[cr[0],y3+3.2,cr[1]],[ar[0],y3+3.2,ar[1]],[0.5,0.51,0.53]);
+      if(i%3===0)box(4,a3[0],y3,a3[1],0.5,6,0.5,0,[0.85,0.85,0.86]);}}
+  for(const [sa,sb] of[[1,1],[1,-1],[-1,1],[-1,-1]]){const x=ob.cx+ob.ux*sa*(ob.a+44)-ob.uz*sb*(ob.b+40)-un.ox,z=ob.cz+ob.uz*sa*(ob.a+44)+ob.ux*sb*(ob.b+40)-un.oz;
+    box(4,x,yb,z,1.2,46,1.2,0,dark);box(4,x,yb+46,z,6,3.2,0.8,Math.atan2(ob.cx-un.ox-x,ob.cz-un.oz-z),[0.92,0.94,0.97]);}}
+function buildStadium(b,un,G,quad,tri,box){if(b.pitch)return buildStadium2(b,un,G,quad,tri,box);const p=b.p,n=p.length/2,yb=H(b.cx,b.cz),y0=yb-3,yi=yb+2.6,yo=yb+b.h,cx=b.cx,cz=b.cz;
   const team=[[0.12,0.3,0.7],[0.1,0.5,0.25],[0.75,0.12,0.12],[0.85,0.85,0.85],[0.1,0.1,0.12]][Math.floor(b.hs*71)%5];
   const O=i=>[p[i*2]-un.ox,p[i*2+1]-un.oz],I=(i,k)=>[cx+(p[i*2]-cx)*k-un.ox,cz+(p[i*2+1]-cz)*k-un.oz],K=0.72;const gray=[0.78,0.78,0.76],dark=[0.42,0.43,0.45],white=[0.95,0.95,0.95];
   for(let i=0;i<n;i++){const j=(i+1)%n,a=O(i),c=O(j),ai=I(i,K),ci=I(j,K),am=I(i,0.84),cm=I(j,0.84),len=Math.hypot(c[0]-a[0],c[1]-a[1]);if(len<0.2)continue;
