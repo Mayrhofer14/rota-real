@@ -1351,12 +1351,12 @@ function newCar(type,color,name,isPlayer,skill){const mesh=makeCarMesh(type,colo
   return {type,color,name,isPlayer,skill,mesh,x:0,z:0,h:0,v:0,steer:0,idx:0,lap:0,finished:false,finishT:0,stuck:0,lane:0,score:0,off:false,odo:0,y:0,pitch:0,roll:0,vd:0,slip:0,draft:0,hitCd:0,braking:false};}
 function setupRace(){
   if(race){for(const c of race.cars)disposeObj(c.mesh);if(race.ghost)disposeObj(race.ghost);}
-  const mp=MP.on&&!!RT,ps=mp?mpSorted():null;if(mp&&!ps.some(p=>p[0]===MP.uid))ps.push([MP.uid,{}]);
+  const mp=MP.on&&!!RT,ps=mp?mpGrid():null;if(mp&&!ps.some(p=>p[0]===MP.uid))ps.push([MP.uid,{}]);
   if(mp)(MP.meta.bots||[]).forEach((b,k)=>ps.push(['bot:'+k,b,k]));const sim=mp&&MP.meta.sim===MP.uid;
   const cars=[];const n=mp?ps.length:(RT?S.opp:0)+1;const pSlot=mp?ps.findIndex(p=>p[0]===MP.uid):RT?Math.min(n-1,Math.floor(n/2)+1):0;let r=0;
   for(let k=0;k<n;k++){const me=k===pSlot;let car;
     if(mp&&ps[k][2]!=null){const b=ps[k][1],bk=ps[k][2];car=newCar(b.type==='F'||MODELS.some(m=>m[0]===b.type)?b.type:'sedan',b.color,b.name,false,b.skill||0.9);car.botKey=bk;if(!sim){car.remote='bot:'+bk;car.buf=[];}}
-    else if(mp&&!me){const p=ps[k][1];car=newCar(MODELS.some(m=>m[0]===p.type)||p.type==='F'?p.type:'sedan',p.color||'#888',p.name||'Piloto',false,1);car.remote=ps[k][0];car.buf=[];}
+    else if(mp&&!me){const p=ps[k][1];car=newCar(MODELS.some(m=>m[0]===p.type)||p.type==='F'?p.type:'sedan',p.color||'#888',p.name||'Piloto',false,1);car.remote=ps[k][0];car.buf=[];if(!(MP.players||{})[ps[k][0]])car.missSince=Date.now();}
     else{const [nm,col]=me?['Você',S.color]:RIVALS[r++];
     const ty=S.car==='F'?'F':me?S.model:MODELS[Math.floor(Math.random()*MODELS.length)][0];car=newCar(ty,me?S.color:col,nm,me,me?1:0.86+Math.random()*0.11);}
     if(RT){const i=Math.min(RT.N-2,2+Math.round((n-1-k)*1.7));const h=RT.head[i];const lat=(k%2?-1:1)*2.2;
@@ -1801,6 +1801,9 @@ function mpApplyRoute(r){
   if(PL.map){PL.line=L.polyline(coords.map(c=>[c[1],c[0]]),{color:'#ffb300',weight:5,opacity:.95}).addTo(PL.map);PL.map.fitBounds(PL.line.getBounds(),{padding:[30,30]});}
   $('lapN').textContent=r.closed?S.laps:1;updateSum();goState();}
 function standWinner(ch){let best='',bp=-1;for(const id in ch.pts||{})if(ch.pts[id]>bp){bp=ch.pts[id];best=(ch.names||{})[id]||'Piloto';}return best;}
+// para a largada: inclui quem caiu da sala há pouco (conexão oscilando), para o carro dele não sumir do grid
+function mpGrid(){const all=Object.assign({},MP.players||{}),now=Date.now();for(const id in (MP.known||{}))if(!all[id]&&now-MP.known[id].t<90000)all[id]=MP.known[id].rec;
+  return Object.entries(all).sort((a,b)=>(a[1].joined||0)-(b[1].joined||0)||(a[0]<b[0]?-1:1));}
 function mpSorted(){return Object.entries(MP.players||{}).sort((a,b)=>(a[1].joined||0)-(b[1].joined||0)||(a[0]<b[0]?-1:1));}
 function mpRenderLobby(){
   if(!MP.on||!MP.meta)return;const r=MP.meta.route,ps=mpSorted();MP.host=!!ps.length&&ps[0][0]===MP.uid;
@@ -1831,8 +1834,10 @@ function mpSubscribe(){
   const on=(p,cb)=>{const r=mpRef(p);r.on('value',cb);MP.subs.push(()=>r.off('value',cb));};
   on('meta',s=>{const v=s.val();if(!v){mpLeave('A sala foi encerrada.');return;}MP.meta=v;mpRenderLobby();
     if(v.state==='start'&&v.start&&v.start!==MP.lastStart){MP.lastStart=v.start;mpStartRace();}});
-  on('players',s=>{MP.players=s.val()||{};mpRenderLobby();
-    if(race&&race.mp)for(const c of race.cars){const owner=c.botKey!=null?(c.remote?MP.meta&&MP.meta.sim:null):c.remote;if(owner&&!MP.players[owner]&&!c.gone){c.gone=true;c.name+=' (saiu)';c.score=-1e9;}}});
+  on('players',s=>{MP.players=s.val()||{};MP.known=MP.known||{};for(const id in MP.players)MP.known[id]={rec:MP.players[id],t:Date.now()};if(MP.players[MP.uid])MP.lastMine=MP.players[MP.uid];else if(MP.on)mpRejoin();mpRenderLobby();
+    if(race&&race.mp)for(const c of race.cars){const owner=c.botKey!=null?(c.remote?MP.meta&&MP.meta.sim:null):c.remote;if(!owner)continue;
+      if(!MP.players[owner]){if(!c.missSince)c.missSince=Date.now();}
+      else{c.missSince=0;if(c.gone){c.gone=false;if(c.baseName)c.name=c.baseName;}}}});
   on('bots',s=>{const v=s.val()||{};if(!race||!race.mp)return;for(const c of race.cars){if(c.botKey==null||!c.remote)continue;const q=v[c.botKey];if(!q||!q.ts)continue;
     const b=c.buf;if(!b.length||b[b.length-1].ts<q.ts){b.push(q);if(b.length>40)b.shift();}}});
   on('pos',s=>{const v=s.val()||{};if(!race||!race.mp)return;for(const c of race.cars){if(!c.remote||c.botKey!=null)continue;const q=v[c.remote];if(!q||!q.ts)continue;
@@ -1846,12 +1851,18 @@ async function mpJoin(code){
     store.set('rr-name',$('mpName').value.trim());
     const me=mpRef('players/'+MP.uid);await me.set({name:mpName(),color:S.color,type:carKey(),joined:firebase.database.ServerValue.TIMESTAMP});
     me.onDisconnect().remove();mpRef('pos/'+MP.uid).onDisconnect().remove();
+    MP.meRec=(await me.once('value')).val();
+    {const cr=MP.db.ref('.info/connected');let first=true;const cb=s=>{if(!s.val()){return;}if(first){first=false;return;}mpRejoin();};cr.on('value',cb);MP.subs.push(()=>cr.off('value',cb));}
     MP.on=true;MP.meta=meta;MP.lastStart=meta.start||0;S.tod=meta.tod||S.tod;mpApplyRoute(meta.route);
     try{history.replaceState(history.state,'','?sala='+code);}catch(e){}
     $('mpInvite').hidden=true;mpSubscribe();$('lobby').hidden=false;mpRenderLobby();mpNote('Você está na sala '+code+'.');
   }catch(e){mpNote(e.message==='cfg'?'O modo com amigos ainda não foi ativado neste jogo.':'Não consegui conectar à sala. Confira a internet e tente de novo.',true);}
   $('mpCreate').disabled=false;
 }
+// voltou a conexão (celular bloqueou, trocou de app, rede caiu): volta a constar na sala com o mesmo lugar na fila
+async function mpRejoin(){if(!MP.on||!MP.code||!MP.uid)return;try{const me=mpRef('players/'+MP.uid),cur=(await me.once('value')).val();
+    if(!cur&&MP.meRec)await me.set(Object.assign({},MP.meRec,MP.lastMine?{stages:MP.lastMine.stages||null,color:MP.lastMine.color||MP.meRec.color,type:MP.lastMine.type||MP.meRec.type,name:MP.lastMine.name||MP.meRec.name}:{}));
+    me.onDisconnect().remove();mpRef('pos/'+MP.uid).onDisconnect().remove();}catch(e){}}
 function mpPickStage(){MP.picking=true;$('lobby').hidden=true;$('mpInvite').hidden=false;$('mpInvite').innerHTML='Escolha o trajeto ou circuito da sua etapa e toque em <b>Confirmar etapa</b>. <button class="link" id="mpCancelPick">Cancelar</button>';
   $('mpCancelPick').onclick=mpEndPick;$('mpCreate').textContent='Confirmar etapa';$('menu').scrollTop=0;}
 function mpEndPick(){MP.picking=false;$('mpInvite').hidden=true;$('mpCreate').textContent='Criar sala';if(MP.meta)mpApplyRoute(MP.meta.route);$('lobby').hidden=false;mpRenderLobby();}
@@ -1868,7 +1879,7 @@ async function mpCreate(){
   }catch(e){mpNote(e.message==='cfg'?'O modo com amigos ainda não foi ativado neste jogo.':'Não consegui criar a sala. Confira a internet e tente de novo.',true);$('mpCreate').disabled=false;}
 }
 async function mpLeave(msg){
-  MP.picking=false;const code=MP.code,uid=MP.uid,was=MP.on;MP.subs.forEach(f=>f());MP.subs=[];MP.on=false;MP.invite=null;$('lobby').hidden=true;
+  MP.picking=false;MP.known={};MP.meRec=null;MP.lastMine=null;const code=MP.code,uid=MP.uid,was=MP.on;MP.subs.forEach(f=>f());MP.subs=[];MP.on=false;MP.invite=null;$('lobby').hidden=true;
   try{history.replaceState(history.state,'',location.pathname);}catch(e){}
   $('mpCreate').textContent='Criar sala';$('mpInvite').hidden=true;mpNote(msg||'Você saiu da sala.');
   if(was&&MP.db&&code){try{await MP.db.ref('rooms/'+code+'/players/'+uid).remove();await MP.db.ref('rooms/'+code+'/pos/'+uid).remove();
@@ -1909,6 +1920,7 @@ function mpStart(){
   $('lbGo').disabled=true;mpRef('meta').update(Object.assign(up,{state:'start',start:srvNow()+15000,sim:MP.uid})).catch(()=>{$('lbGo').disabled=false;$('lbNote').textContent='Não consegui largar. Confira a internet.';});}
 function mpTick(dt){
   if(!MP.on||!MP.db)return;const P=race.player;MP.sendT-=dt;
+  for(const c of race.cars)if(c.missSince&&!c.gone&&Date.now()-c.missSince>25000){c.gone=true;c.baseName=c.baseName||c.name;c.name=c.baseName+' (saiu)';c.score=-1e9;}
   if(MP.sendT<=0&&race.t>-4){MP.sendT=0.125;mpRef('pos/'+MP.uid).set({ts:srvNow(),x:Math.round(P.x*10)/10,z:Math.round(P.z*10)/10,h:Math.round(P.h*1000)/1000,v:Math.round(P.v*10)/10,s:Math.round(P.steer*100)/100,i:P.idx,l:P.lap,f:P.finished?Math.round(P.finishT*100)/100:0}).catch(()=>{});}
   if(MP.meta&&MP.meta.sim===MP.uid&&race.cars.some(c=>c.botKey!=null&&!c.remote)){MP.botT=(MP.botT||0)-dt;
     if(MP.botT<=0&&race.t>-4){MP.botT=0.125;const o={},ts=srvNow();for(const c of race.cars)if(c.botKey!=null&&!c.remote)o[c.botKey]={ts,x:Math.round(c.x*10)/10,z:Math.round(c.z*10)/10,h:Math.round(c.h*1000)/1000,v:Math.round(c.v*10)/10,s:Math.round(c.steer*100)/100,i:c.idx,l:c.lap,f:c.finished?Math.round(c.finishT*100)/100:0};
