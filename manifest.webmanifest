@@ -1,6 +1,6 @@
 {
-  "name": "Rota Real",
-  "short_name": "Rota Real",
+  "name": "Real Street",
+  "short_name": "Real Street",
   "description": "Corrida 3D no navegador: escolha qualquer rua do mundo ou um circuito de Fórmula 1 e Indy e corra contra o grid, sobre fotos de satélite com relevo real.",
   "lang": "pt-BR",
   "start_url": "./",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rota Real</title>
+<title>Real Street</title>
 <meta name="description" content="Corrida 3D no navegador: escolha qualquer rua do mundo ou um circuito de Fórmula 1 e Indy e corra contra o grid, sobre fotos de satélite com relevo real.">
 <meta name="theme-color" content="#101318">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,13 +12,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Rota Real">
-<meta property="og:title" content="Rota Real: corrida 3D em ruas e circuitos reais">
+<meta property="og:site_name" content="Real Street">
+<meta property="og:title" content="Real Street: corrida 3D em ruas e circuitos reais">
 <meta property="og:description" content="Corrida 3D no navegador: escolha qualquer rua do mundo ou um circuito de Fórmula 1 e Indy e corra contra o grid, sobre fotos de satélite com relevo real.">
-<meta property="og:image" content="https://mayrhofer14.github.io/rota-real/og.jpg">
+<meta property="og:image" content="https://rota-real-rho.vercel.app/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://mayrhofer14.github.io/rota-real/">
+<meta property="og:url" content="https://rota-real-rho.vercel.app/">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,6 +48,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline
 .form{display:flex;flex-direction:column;gap:16px;min-width:0}
 .brand h1{margin:0;font-family:var(--display);font-weight:800;font-style:italic;font-size:clamp(38px,10vw,56px);line-height:.88;text-transform:uppercase}
 .brand h1 span{color:var(--signal)}
+.brandrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.langsel{flex:none;margin-top:4px;background:#0f1218;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px}
 .brand p{margin:8px 0 0;color:var(--muted);font-size:15px;line-height:1.45;max-width:52ch}
 .lbl{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .sect{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -237,7 +239,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline
     <div class="form colA">
       <div class="invite" id="mpInvite" hidden>Convite para correr na sala <b id="mpInvCode"></b>. Escolha seu carro, digite seu nome e toque em <b>Entrar na sala</b>.</div>
       <div class="brand">
-        <h1>Rota <span>Real</span></h1>
+        <div class="brandrow"><h1>Real <span>Street</span></h1><select id="lang" class="langsel" aria-label="Idioma"></select></div>
         <p>Escolha largada e chegada como num app de mapas. O jogo monta a corrida em 3D por esse trajeto, sobre fotos de satélite, em qualquer rua, cidade ou país.</p>
       </div>
 
@@ -367,7 +369,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline
 </div>
 <div id="about" class="over" hidden>
   <div class="card abt">
-    <header><b>Rota Real</b><span>Créditos</span></header>
+    <header><b>Real Street</b><span>Créditos</span></header>
     <div class="abody">
       <p><b>Mapas e dados</b></p>
       <ul>
@@ -379,7 +381,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline
         <li>Fórmula 1, Indy e nomes de circuitos pertencem aos seus donos. Este jogo não tem ligação com eles.</li>
       </ul>
       <p><b>Privacidade</b></p>
-      <p>O jogo não pede cadastro e não coleta dados pessoais. Seus recordes ficam guardados só neste aparelho. Os endereços que você digita e o trajeto são enviados aos serviços de mapa acima para fazer a busca, a rota e baixar as imagens. A localização do aparelho só é usada se você tocar em "Usar minha localização".</p>
+      <p>O jogo não pede cadastro e não coleta dados pessoais. Seus recordes ficam guardados só neste aparelho. Os endereços que você digita e o trajeto são enviados aos serviços de mapa acima para fazer a busca, a rota e baixar as imagens. A localização do aparelho só é usada, se você permitir, para abrir o mapa onde você está e marcar a largada.</p>
     </div>
     <div class="acts"><button class="pri" id="closeAbout">Fechar</button><span></span></div>
   </div>
@@ -611,12 +613,12 @@ const POICAT={mall:'mall',department_store:'mall',supermarket:'market',wholesale
 const POISTY={mall:['#14213d','#ffffff','#f2b134','SHOPPING'],market:['#c8102e','#ffffff','#ffd200','SUPERMERCADO'],stadium:['#0b3d2e','#ffffff','#7fe08a','ESTÁDIO'],
   hospital:['#ffffff','#b3121b','#b3121b','HOSPITAL'],school:['#1b2f5b','#ffffff','#8fb6ff',''],fuel:['#0c5a32','#ffffff','#ffd200','POSTO'],fun:['#3a1859','#ffffff','#ff7ad1',''],hotel:['#111111','#e8c66a','#e8c66a','HOTEL']};
 const SIGNTEX=new Map();
-function signTex(name,cat){const k=cat+'|'+name;if(SIGNTEX.has(k))return SIGNTEX.get(k);const st=POISTY[cat];const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const c=cv.getContext('2d');
+function signTex(name,cat){const k=LG.cur+'|'+cat+'|'+name;if(SIGNTEX.has(k))return SIGNTEX.get(k);const st=POISTY[cat];const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const c=cv.getContext('2d');
   c.fillStyle=st[0];c.fillRect(0,0,1024,256);c.fillStyle=st[2];c.fillRect(0,226,1024,30);
   let x0=40;if(cat==='hospital'){c.fillStyle='#d6141e';c.fillRect(56,78,120,40);c.fillRect(96,38,40,120);x0=210;}
   const nm=name.length>34?name.slice(0,33)+'…':name;let fs=150;c.font='800 '+fs+'px system-ui,"Segoe UI",Arial,sans-serif';while(c.measureText(nm).width>1024-x0-40&&fs>40){fs-=6;c.font='800 '+fs+'px system-ui,"Segoe UI",Arial,sans-serif';}
   c.fillStyle=st[1];c.textBaseline='middle';const w=c.measureText(nm).width,tx=cat==='hospital'?x0:Math.max(x0,(1024-w)/2);c.fillText(nm,tx,st[3]?132:118);
-  if(st[3]){c.font='700 34px system-ui,Arial,sans-serif';c.globalAlpha=0.8;c.fillText(st[3],tx,36);c.globalAlpha=1;}
+  if(st[3]){c.font='700 34px system-ui,Arial,sans-serif';c.globalAlpha=0.8;c.fillText(trCore(st[3]),tx,36);c.globalAlpha=1;}
   const t=new THREE.CanvasTexture(cv);t.anisotropy=ANISO;const m=new THREE.MeshBasicMaterial({map:t});SIGNTEX.set(k,m);SHARED.add(m);
   return m;}
 function unitDispose(un){if(!un.mesh)return;W.group.remove(un.mesh);un.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();});un.mesh=null;}
@@ -655,32 +657,59 @@ const LAMPMAT=new THREE.MeshBasicMaterial({color:0xffd9a0,fog:false}),POLEMAT=ne
 const HLGEO=new THREE.PlaneGeometry(9,22);HLGEO.rotateX(-Math.PI/2);
 [HLMAT,POOLMAT,LAMPMAT,POLEMAT,HLGEO,HLMAT.map,POOLMAT.map].forEach(o=>SHARED.add(o));
 /* Árvores: a foto de satélite diz onde há copa (verde com textura); o jogo ergue uma árvore 3D ali, com a cor da própria foto */
-const TREE=(()=>{const mk=(d,lobes)=>{const P=[],N=[],Cc=[];let s=3;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
-    for(const [ox,oy,oz,r,dd] of lobes){const g=new THREE.IcosahedronGeometry(1,dd===undefined?d:dd),p=g.attributes.position;
-      for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=r*(1+0.13*Math.sin(x*5.1+y*3.7+z*4.3+ox*9)+0.07*Math.sin(x*11.3-z*9.1+oy*7));
-        P.push(ox+x*k,oy+y*k,oz+z*k);const nl=Math.hypot(x,y+0.35,z);N.push(x/nl,(y+0.35)/nl,z/nl);
-        const hgt=clamp((oy+y*k+1)/2.2,0,1),f=(0.5+0.55*hgt)*(0.93+rnd()*0.14);Cc.push(f*0.96,f,f*0.92);}g.dispose();}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));
-    g.computeBoundingSphere();return g;};
-  const trunk=new THREE.CylinderGeometry(0.16,0.26,1,5);trunk.translate(0,0.5,0);
-  return {hi:mk(0,[[0,-0.08,0,0.9],[0.48,0.15,0.22,0.68],[-0.46,0.1,-0.28,0.66],[0.08,0.48,-0.1,0.62],[-0.22,0.02,0.5,0.6],[0.3,0.05,-0.45,0.58]]),lo:mk(0,[[0,-0.05,0,0.95],[0.25,0.35,0.1,0.65]]),trunk,leaf:new THREE.MeshLambertMaterial({vertexColors:true}),bark:new THREE.MeshLambertMaterial({color:0x4a3a2b})};})();
-[TREE.hi,TREE.lo,TREE.trunk,TREE.leaf,TREE.bark].forEach(o=>SHARED.add(o));
+const TREE=(()=>{let s=5;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  // textura de folhagem: muitas folhas pequenas num cacho arredondado, fundo transparente
+  const cv=document.createElement('canvas');cv.width=cv.height=256;const c=cv.getContext('2d');
+  for(let i=0;i<900;i++){const ang=rnd()*Math.PI*2,rr=Math.sqrt(rnd())*112,x=128+Math.cos(ang)*rr,y=128+Math.sin(ang)*rr*0.92,sh=0.55+(y/256)*-0.25+rnd()*0.35;
+    const g=Math.round(70+sh*90),r=Math.round(g*0.55+rnd()*18),b=Math.round(g*0.28);c.fillStyle='rgb('+r+','+g+','+b+')';c.save();c.translate(x,y);c.rotate(rnd()*Math.PI);c.beginPath();c.ellipse(0,0,3+rnd()*4,1.6+rnd()*2,0,0,Math.PI*2);c.fill();c.restore();}
+  c.strokeStyle='rgba(70,52,36,0.8)';c.lineWidth=2;for(let i=0;i<6;i++){c.beginPath();c.moveTo(128,140);c.lineTo(128+(rnd()-0.5)*160,140-rnd()*100);c.stroke();}
+  const tex=new THREE.CanvasTexture(cv);tex.anisotropy=ANISO;
+  // copa: cartões de folhagem cruzados, com normais de esfera (luz suave)
+  const mk=n=>{const P=[],N=[],U=[];for(let k=0;k<n;k++){const u=rnd()*2-1,t=rnd()*Math.PI*2,q=Math.sqrt(1-u*u),cx=q*Math.cos(t)*0.45,cy=u*0.4,cz=q*Math.sin(t)*0.45,sz=0.75+rnd()*0.35;
+      const g=new THREE.PlaneGeometry(sz*1.2,sz*1.2);g.rotateY(rnd()*Math.PI);g.rotateX((rnd()-0.5)*1.2);g.translate(cx,cy,cz);const p=g.attributes.position,uv=g.attributes.uv;
+      for(const ix of g.index.array){const x=p.getX(ix),y=p.getY(ix),z=p.getZ(ix);P.push(x,y,z);const l=Math.hypot(x,y+0.25,z)||1;N.push(x/l,(y+0.25)/l,z/l);U.push(uv.getX(ix),uv.getY(ix));}g.dispose();}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeBoundingSphere();return g;};
+  const trunk=new THREE.CylinderGeometry(0.14,0.24,1,6);trunk.translate(0,0.5,0);
+  const leaf=new THREE.MeshLambertMaterial({map:tex,alphaTest:0.5,side:THREE.DoubleSide});
+  const leafDepth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tex,alphaTest:0.5,side:THREE.DoubleSide});
+  // mancha de sombra (modo sem sombra em tempo real): borda suave com furos de luz
+  const sv=document.createElement('canvas');sv.width=sv.height=128;const d=sv.getContext('2d');const rg=d.createRadialGradient(64,64,6,64,64,62);rg.addColorStop(0,'rgba(0,0,0,0.9)');rg.addColorStop(0.7,'rgba(0,0,0,0.75)');rg.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=rg;d.fillRect(0,0,128,128);
+  d.globalCompositeOperation='destination-out';for(let i=0;i<70;i++){d.fillStyle='rgba(0,0,0,'+(0.4+rnd()*0.6)+')';d.beginPath();d.arc(10+rnd()*108,10+rnd()*108,1+rnd()*4.5,0,Math.PI*2);d.fill();}
+  const shTex=new THREE.CanvasTexture(sv);const shGeo=new THREE.PlaneGeometry(1,1);shGeo.rotateX(-Math.PI/2);
+  const shMat=new THREE.MeshBasicMaterial({map:shTex,transparent:true,opacity:0.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-10,polygonOffsetUnits:-10});
+  return {hi:mk(16),lo:mk(9),trunk,leaf,leafDepth,bark:new THREE.MeshLambertMaterial({color:0x4d3b2c}),shGeo,shMat};})();
+[TREE.hi,TREE.lo,TREE.trunk,TREE.leaf,TREE.leafDepth,TREE.bark,TREE.shGeo,TREE.shMat].forEach(o=>SHARED.add(o));
 const _tm=new THREE.Matrix4(),_tq=new THREE.Quaternion(),_tv=new THREE.Vector3(),_ts=new THREE.Vector3(),_tc=new THREE.Color(),_ty=new THREE.Vector3(0,1,0);
+// ponto mais próximo do trajeto da corrida (para saber se a copa cai em cima da pista)
+function routeNear(x,z){if(!RT)return null;const l=RT.index.get(cellKey(Math.floor(x/32),Math.floor(z/32)));if(!l)return null;let best=null;
+  for(const q of l){const o=q*5,ax=RT.segs[o],az=RT.segs[o+1],dx=RT.segs[o+2]-ax,dz=RT.segs[o+3]-az,l2=dx*dx+dz*dz;let t=l2>0?((x-ax)*dx+(z-az)*dz)/l2:0;t=t<0?0:t>1?1:t;
+    const px=ax+dx*t,pz=az+dz*t,d=Math.hypot(x-px,z-pz);if(!best||d<best.d){const L=Math.sqrt(l2)||1;best={d,px,pz,nx:dz/L,nz:-dx/L,side:Math.sign((x-px)*dz/L+(z-pz)*-dx/L)||1};}}return best;}
 function buildTrees(rec){
-  const d=rec.pix;rec.pix=null;rec.trees=false;if(!d)return;const hi=S.gfx==='alto',o=PR.origin(17,rec.tx,rec.ty),Sz=o[2],n=Math.max(8,Math.floor(Sz/5.5)),cap=hi?260:100;let list=[];
+  const d=rec.pix;rec.pix=null;rec.trees=false;if(!d)return;const hi=S.gfx==='alto',o=PR.origin(17,rec.tx,rec.ty),Sz=o[2],n=Math.max(8,Math.floor(Sz/5.5)),cap=hi?260:110;let list=[];
+  const out=RT&&!RT.only?trackHW()+0.9+2.6:RT?trackHW()+1.2:0,moved=[];
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const h1=Math.abs(Math.sin(i*127.1+j*311.7+rec.tx*17.3)*43758.5453)%1,h2=Math.abs(Math.sin(i*269.5+j*183.3+rec.ty*7.1)*43758.5453)%1;
     const u=(i+0.2+h1*0.6)/n,v=(j+0.2+h2*0.6)/n,px=clamp(Math.round(u*256),2,253),py=clamp(Math.round(v*256),2,253);let r=0,g=0,b=0,s=0,s2=0;
     for(let a=-2;a<=2;a++)for(let q=-2;q<=2;q++){const k=((py+a)*256+px+q)*4,R=d[k],G=d[k+1],B=d[k+2];r+=R;g+=G;b+=B;const l=0.3*R+0.59*G+0.11*B;s+=l;s2+=l*l;}
     r/=25;g/=25;b/=25;const lum=s/25,sd=Math.sqrt(Math.max(0,s2/25-lum*lum));if(!(g>r+6&&g>b+10)||!(sd>6.5||lum<68))continue;
-    const X=o[0]+u*Sz,Z=o[1]+v*Sz;const nr=nearest(X,Z);if(nr&&nr.d<nr.hw+1.4)continue;if(W.stads&&W.stads.some(s=>Math.hypot(s.cx-X,s.cz-Z)<Math.sqrt(s.area)&&inPoly(s.p,s.p.length/2,X,Z)))continue;list.push([u*Sz,v*Sz,r,g,b,h1,h2,H(X,Z)]);}
-  if(list.length>cap){const st=list.length/cap,l2=[];for(let k=0;k<cap;k++)l2.push(list[Math.floor(k*st)]);list=l2;}
-  if(!list.length)return;const m=list.length;const tr=new THREE.InstancedMesh(TREE.trunk,TREE.bark,m),cp=new THREE.InstancedMesh(hi?TREE.hi:TREE.lo,TREE.leaf,m);
-  for(let k=0;k<m;k++){const q=list[k],hgt=5+q[5]*6,rad=2+q[6]*2.2;_tq.setFromAxisAngle(_ty,q[5]*6.28);
-    _tv.set(q[0],q[7],q[1]);_ts.set(1,hgt*0.6,1);_tm.compose(_tv,_tq,_ts);tr.setMatrixAt(k,_tm);
-    _tv.set(q[0],q[7]+hgt*0.55+rad*0.5,q[1]);_ts.set(rad,rad*0.9,rad);_tm.compose(_tv,_tq,_ts);cp.setMatrixAt(k,_tm);
-    _tc.setRGB(Math.min(1,q[2]/255*1.3),Math.min(1,q[3]/255*1.35),Math.min(1,q[4]/255*1.2));cp.setColorAt(k,_tc);}
-  for(const im of [tr,cp]){im.position.set(o[0],0,o[1]);im.castShadow=true;im.frustumCulled=false;W.group.add(im);}cp.instanceColor.needsUpdate=true;rec.trees=[tr,cp];
-}
+    let X=o[0]+u*Sz,Z=o[1]+v*Sz;
+    // copa em cima da pista (vista de cima): a árvore vai para a calçada, e a copa e a sombra cobrem a rua
+    const rn=out?routeNear(X,Z):null;let mv=false;
+    if(rn&&rn.d<out+0.6){if(RT.only)continue;const off=trackHW()+0.9+1.7;X=rn.px+rn.nx*off*rn.side;Z=rn.pz+rn.nz*off*rn.side;if(moved.some(m=>Math.hypot(m[0]-X,m[1]-Z)<7))continue;moved.push([X,Z]);mv=true;}
+    if(!mv){const nr=nearest(X,Z);if(nr&&nr.d<nr.hw+1.4)continue;}
+    if(W.stads&&W.stads.some(s=>Math.hypot(s.cx-X,s.cz-Z)<Math.sqrt(s.area)&&inPoly(s.p,s.p.length/2,X,Z)))continue;list.push([X-o[0],Z-o[1],r,g,b,h1,h2,H(X,Z),mv]);}
+  if(list.length>cap){const keep=list.filter(q=>q[8]),rest=list.filter(q=>!q[8]),st=rest.length/Math.max(1,cap-keep.length),l2=keep.slice(0,cap);for(let k=0;l2.length<cap&&k<rest.length;k++)l2.push(rest[Math.floor(k*st)]||rest[k]);list=l2;}
+  rec.trees=placeTrees(list,o[0],o[1],hi);}
+function placeTrees(list,ox,oz,hi){if(!list.length)return false;const m=list.length;const tr=new THREE.InstancedMesh(TREE.trunk,TREE.bark,m),cp=new THREE.InstancedMesh(hi?TREE.hi:TREE.lo,TREE.leaf,m);cp.customDepthMaterial=TREE.leafDepth;
+  const decal=!ENV.shadow&&TOD[S.tod].shadow>0,sh=decal?new THREE.InstancedMesh(TREE.shGeo,TREE.shMat,m):null;const sx=-SUNDIR.x/Math.max(0.3,SUNDIR.y),sz=-SUNDIR.z/Math.max(0.3,SUNDIR.y);
+  for(let k=0;k<m;k++){const q=list[k],hgt=5.5+q[5]*6,rad=2.4+q[6]*2.4,ang=q[5]*6.28;_tq.setFromAxisAngle(_ty,ang);
+    _tv.set(q[0],q[7],q[1]);_ts.set(1+rad*0.08,hgt*0.62,1+rad*0.08);_tm.compose(_tv,_tq,_ts);tr.setMatrixAt(k,_tm);
+    const cy=hgt*0.58+rad*0.55;_tv.set(q[0],q[7]+cy,q[1]);_ts.set(rad*2,rad*1.7,rad*2);_tm.compose(_tv,_tq,_ts);cp.setMatrixAt(k,_tm);
+    const tc=(v,f)=>Math.min(1,1+(v/255*f-1)*0.35);_tc.setRGB(tc(q[2],1.6),tc(q[3],1.5),tc(q[4],1.5));cp.setColorAt(k,_tc);
+    if(sh){const X=q[0]+sx*cy,Z=q[1]+sz*cy;_tq.set(0,0,0,1);_tv.set(X,H(X+ox,Z+oz)+0.24,Z);_ts.set(rad*2.3,1,rad*2.3*(1+Math.abs(sz)*0.3));_tm.compose(_tv,_tq,_ts);sh.setMatrixAt(k,_tm);}}
+  const out=[tr,cp];if(sh){sh.renderOrder=-1;out.push(sh);}
+  for(const im of out){im.position.set(ox,0,oz);im.castShadow=im!==sh;im.frustumCulled=false;W.group.add(im);}cp.instanceColor.needsUpdate=true;return out;}
+// para teste: árvores em pontos dados (coordenadas do mundo)
+function testTrees(pts){const L=pts.map(([x,z],k)=>[x,z,90,140,70,(k*0.37)%1,(k*0.61)%1,H(x,z),true]);placeTrees(L,0,0,S.gfx==='alto');return L.length;}
 function treesStep(){
   if(W.mapMode)return;const now=performance.now();let vtOk=W.vtFail||!W.vtUrl;if(!vtOk)for(const r of W.vt.values())if(r.stage>=1){vtOk=true;break;}
   for(const rec of W.img[1].values()){if(rec.state===2&&rec.trees===undefined&&rec.pix&&(vtOk||now-rec.t>6000)){buildTrees(rec);return;}}
@@ -1069,10 +1098,11 @@ const SPEC={F:{max:78,acc:20,brk:38,turn:2.7,grip:44,cam:8.5,ch:3.3},
   ev:{max:50,acc:14.5,brk:28,turn:2.35,grip:32,cam:9,ch:3.7,lean:0.03},
   suv:{max:50,acc:10,brk:25,turn:2.15,grip:27,cam:10,ch:4.3,lean:0.07},
   sedan:{max:56,acc:11,brk:27,turn:2.3,grip:30,cam:9.5,ch:3.9,lean:0.035},
+  muscle:{max:57,acc:12.8,brk:25,turn:2.2,grip:29,cam:9.8,ch:3.8,lean:0.045},
   pickup:{max:48,acc:9.5,brk:24,turn:2.0,grip:26,cam:10.5,ch:4.5,lean:0.06}};
 SPEC.S=SPEC.sedan;
 // categorias de carro de passeio (desenho genérico, sem marca)
-const MODELS=[['hatch','Hatch','Ágil e leve'],['ev','Hatch elétrico','Arranque forte, silencioso'],['suv','SUV compacto','Alto, inclina mais na curva'],['sedan','Sedã','Mais veloz na reta'],['pickup','Picape','Pesada e robusta']];
+const MODELS=[['hatch','Hatch','Ágil e leve'],['ev','Hatch elétrico','Arranque forte, silencioso'],['suv','SUV compacto','Alto, inclina mais na curva'],['sedan','Sedã','Mais veloz na reta'],['pickup','Picape','Pesada e robusta'],['muscle','Clássico','Muscle car, ronco forte']];
 const COLORS=['#ffcc1f','#f2f2ee','#b9bec6','#1c1e22','#c8231b','#1f5fbf','#2f8f5b','#ff7a1a'];
 const carKey=()=>S.car==='F'?'F':S.model;
 const carLabel=()=>S.car==='F'?'Fórmula':MODELS.find(m=>m[0]===S.model)[1];
@@ -1164,6 +1194,10 @@ const CARDEF={
     top:[[-2.25,0.86],[-2.05,0.94],[-1.3,0.96],[0.5,0.92],[1.4,0.82],[2.05,0.68],[2.25,0.56]],bot:[[-2.25,0.36],[-2.0,0.22],[1.9,0.22],[2.25,0.34]],
     w:[[-2.25,0.8],[-1.8,0.89],[1.5,0.89],[2.25,0.76]],ym:0.58,cab:{roof:[-0.75,0.0],z0:-1.55,z1:0.72,top:[[-1.55,0.95],[-1.05,1.36],[-0.6,1.43],[-0.05,1.44],[0.72,0.92]],w:[[-1.55,0.74],[-0.8,0.77],[0.72,0.78]],tt:0.28,ends:[0.06,0.05]},
     hl:[0.54,0.64],gr:[0.38,0.5],tl:[0.72,0.84],tlx:0.38,bp:-0.35,spoiler:true},
+  muscle:{L:4.8,W:0.93,r:0.34,tw:0.27,wb:[1.42,-1.38],tx:0.78,clr:0.17,
+    top:[[-2.4,0.84],[-2.2,0.95],[-1.6,0.97],[0.6,0.92],[1.6,0.87],[2.25,0.78],[2.4,0.62]],bot:[[-2.4,0.34],[-2.2,0.2],[2.1,0.2],[2.4,0.32]],
+    w:[[-2.4,0.86],[-2.0,0.93],[1.8,0.92],[2.4,0.84]],ym:0.58,cab:{roof:[-0.85,-0.05],z0:-2.05,z1:0.55,top:[[-2.05,0.98],[-1.3,1.19],[-0.75,1.29],[-0.1,1.31],[0.55,0.93]],w:[[-2.05,0.64],[-0.8,0.76],[0.55,0.78]],tt:0.32,ends:[0.05,0.05]},
+    hl:[0.5,0.6],gr:[0.32,0.5],tl:[0.66,0.78],tlx:0.3,bp:-0.3,spoiler:true,chrome:true,scoop:true},
   pickup:{L:5.0,W:0.9,r:0.37,tw:0.26,wb:[1.6,-1.55],tx:0.78,clr:0.28,
     top:[[-2.5,1.08],[-2.4,1.12],[0.5,1.1],[1.4,1.04],[2.3,0.94],[2.5,0.78]],bot:[[-2.5,0.5],[-2.35,0.34],[2.2,0.34],[2.5,0.5]],
     w:[[-2.5,0.88],[-2.2,0.9],[1.7,0.9],[2.5,0.8]],ym:0.74,cab:{roof:[-0.52,0.15],z0:-0.62,z1:0.85,top:[[-0.62,1.12],[-0.56,1.66],[-0.4,1.72],[0.1,1.73],[0.85,1.1]],w:[[-0.62,0.78],[0,0.8],[0.85,0.82]],tt:0.22,ends:[0.04,0.05]},
@@ -1193,7 +1227,7 @@ function passengerParts(D){const parts=[],L=D.L,h=L/2,top=curve(D.top),bot=curve
   // posiciona peças sobre a superfície real (raio contra a carroceria)
   const rm=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),meshes=[new THREE.Mesh(body,rm),new THREE.Mesh(cab,rm)],rc=new THREE.Raycaster(),_o=new THREE.Vector3(),_d=new THREE.Vector3();
   const hit=(x,y,z,dx,dy,dz)=>{rc.set(_o.set(x,y,z),_d.set(dx,dy,dz).normalize());const r_=rc.intersectObjects(meshes,false)[0];return r_?{p:r_.point.clone(),n:r_.face.normal.clone()}:null;};
-  const lens=(x0,x1,y,hg,front,mi,dep)=>{const zz=front?h+1:-h-1,dz=front?-1:1;const A=hit(x0,y,zz,0,0,dz),B=hit(x1,y,zz,0,0,dz);if(!A||!B||Math.abs(A.p.z)<h-0.5||Math.abs(B.p.z)<h-0.5||A.n.z*-dz<0.35||B.n.z*-dz<0.35||Math.abs(A.p.z-B.p.z)>0.35)return;
+  const lens=(x0,x1,y,hg,front,mi,dep)=>{const zz=front?h+1:-h-1,dz=front?-1:1;const A=hit(x0,y,zz,0,0,dz),B=hit(x1,y,zz,0,0,dz);if(!A||!B||Math.abs(A.p.z)<h-0.5||Math.abs(B.p.z)<h-0.5||A.n.z*-dz<0.2||B.n.z*-dz<0.2||Math.abs(A.p.z-B.p.z)>0.35)return;
     const dx=B.p.x-A.p.x,dzz=B.p.z-A.p.z,len=Math.hypot(dx,dzz)+0.02,g=lensGeo(len,hg,dep||0.06);const n=A.n.add(B.n).normalize();
     g.rotateY(-Math.atan2(dzz,dx));g.translate((A.p.x+B.p.x)/2+n.x*0.008,y,(A.p.z+B.p.z)/2+n.z*0.008);parts.push([g,mi]);};
   const hy=(D.hl[0]+D.hl[1])/2,hh=D.hl[1]-D.hl[0],ty=(D.tl[0]+D.tl[1])/2,th=D.tl[1]-D.tl[0],xo=wid(h-0.3)*0.86,xr=wid(-h+0.3)*0.9;
@@ -1217,6 +1251,9 @@ function passengerParts(D){const parts=[],L=D.L,h=L/2,top=curve(D.top),bot=curve
   if(D.rails)for(const s of[-1,1]){const A=hit(s*0.6,4,-1.6,0,-1,0),B=hit(s*0.6,4,0.1,0,-1,0);if(!A||!B)continue;const len=Math.hypot(B.p.z-A.p.z,B.p.y-A.p.y);
     const g=BX(0.05,0.045,len,0,0,0);g.rotateX(Math.atan2(B.p.y-A.p.y,B.p.z-A.p.z));g.translate(s*0.6,(A.p.y+B.p.y)/2+0.05,(A.p.z+B.p.z)/2);parts.push([g,M_TRIM]);
     for(const q of[A,B])parts.push([BX(0.06,0.06,0.08,s*0.6,q.p.y+0.02,q.p.z),M_TRIM]);}
+  if(D.chrome){lens(-0.72,0.72,D.clr+0.22,0.1,true,M_CHROME,0.1);lens(-0.72,0.72,D.clr+0.26,0.09,false,M_CHROME,0.1);
+    for(const s of[-1,1])parts.push([CY(0.05,0.05,0.3,10,s*0.5,D.clr+0.12,-h+0.05,Math.PI/2,0,0),M_CHROME]);}
+  if(D.scoop){const A=hit(0,4,1.05,0,-1,0);if(A){parts.push([BX(0.56,0.09,0.75,0,A.p.y+0.03,1.05,0.06,0,0),M_PAINT]);parts.push([BX(0.46,0.07,0.03,0,A.p.y+0.05,1.43),M_TRIM]);}}
   if(D.spoiler){const A=hit(0,4,-h+0.12,0,-1,0);if(A)parts.push([BX(1.25,0.03,0.12,0,A.p.y+0.035,-h+0.12,-0.12,0,0),M_PAINT]);}
   if(D.wing){const A=hit(0,4,C.z0+0.1,0,-1,0);if(A)parts.push([BX(1.2,0.025,0.2,0,A.p.y+0.01,C.z0+0.02,-0.18,0,0),M_PAINT]);}
   if(D.bed){const [b0,b1]=D.bed;parts.push([BX((D.W-0.1)*2,0.03,b1-b0,0,1.075,(b0+b1)/2),M_TRIM]);
@@ -1301,6 +1338,7 @@ function makeDeco(lineIdx){
     const line=new THREE.Mesh(new THREE.PlaneGeometry(hw*2,1.8),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));line.rotation.x=-Math.PI/2;line.position.y=0.1;g.add(line);
     g.position.set(RT.px[i],H(RT.px[i],RT.pz[i]),RT.pz[i]);g.rotation.y=RT.head[i];group.add(g);};
   gantry(Math.min(RT.N-2,lineIdx||0));if(!RT.closed)gantry(RT.N-1);
+  updateTrack(lineIdx||0);
 }
 const _e=new THREE.Euler(0,0,0,'YXZ');
 // orientação de algo deitado na pista: segue a direção e a inclinação da rota
@@ -1330,6 +1368,53 @@ function updateLamps(idx){
     if(L[3]){routeQuat(i);_v.set(x+cx*5,H(x+cx*5,z+cz*5)+0.25,z+cz*5);_m.compose(_v,_q,_s);L[3].setMatrixAt(n,_m);}_q.set(0,0,0,1);n++;}
   for(const m of L){m.count=n;m.instanceMatrix.needsUpdate=true;}
 }
+/* ---------- Pista: asfalto com textura, faixas pintadas, zebras e calçadas ao longo do trajeto ---------- */
+const TRK=(()=>{let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+  const T=(cv)=>{const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;return t;};
+  // asfalto: cinza com grão, manchas e remendos
+  const A=mk(512,512),a=A.getContext('2d');a.fillStyle='#5d636c';a.fillRect(0,0,512,512);
+  for(let i=0;i<9;i++){const x=rnd()*512,y=rnd()*512,r=60+rnd()*140,g=a.createRadialGradient(x,y,0,x,y,r),k=rnd()<0.5;g.addColorStop(0,k?'rgba(40,44,50,0.22)':'rgba(140,146,156,0.16)');g.addColorStop(1,'rgba(0,0,0,0)');a.fillStyle=g;a.fillRect(0,0,512,512);}
+  for(let i=0;i<60000;i++){const v=rnd(),l=v<0.5?60+rnd()*30:120+rnd()*50;a.fillStyle='rgba('+l+','+(l+3)+','+(l+8)+','+(0.08+rnd()*0.2)+')';a.fillRect(rnd()*512,rnd()*512,1+rnd(),1+rnd());}
+  a.strokeStyle='rgba(30,32,36,0.14)';a.lineWidth=1;for(let i=0;i<3;i++){a.beginPath();let x=rnd()*512,y=rnd()*512;a.moveTo(x,y);for(let k=0;k<8;k++){x+=(rnd()-0.5)*60;y+=(rnd()-0.5)*60;a.lineTo(x,y);}a.stroke();}
+  // zebra vermelha e branca (ao longo da pista)
+  const K=mk(64,256),k=K.getContext('2d');for(let i=0;i<2;i++){k.fillStyle=i?'#f1f1ee':'#cf1f1f';k.fillRect(0,i*128,64,128);}
+  for(let i=0;i<1600;i++){k.fillStyle='rgba(0,0,0,'+(rnd()*0.12)+')';k.fillRect(rnd()*64,rnd()*256,2,2);}k.fillStyle='rgba(0,0,0,0.25)';k.fillRect(0,0,4,256);
+  // calçada de concreto em placas
+  const C=mk(256,256),c=C.getContext('2d');c.fillStyle='#b7b6b0';c.fillRect(0,0,256,256);for(let i=0;i<9000;i++){const l=150+rnd()*70;c.fillStyle='rgba('+l+','+l+','+(l-4)+','+(rnd()*0.5)+')';c.fillRect(rnd()*256,rnd()*256,1.5,1.5);}
+  c.fillStyle='rgba(90,90,86,0.55)';c.fillRect(0,0,256,3);c.fillRect(0,0,3,256);c.fillRect(0,127,256,2);
+  const mat=(m,o)=>{const x=new THREE.MeshLambertMaterial(Object.assign({polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4},m));SHARED.add(x);return x;};
+  return {asph:mat({map:T(A)}),mark:mat({color:0xeeeeea,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),kerb:mat({map:T(K)}),walk:mat({map:T(C)}),edge:mat({color:0x8d8c87,side:THREE.DoubleSide})};})();
+const TRKCH=40;
+function trackHW(){return RT.only?((PL.route&&PL.route.hw)||7.5):5.6;}
+// ponto deslocado para o lado; no lado de dentro de curva fechada o deslocamento é limitado para a malha não se dobrar
+function trkPt(i,d,o){const a=ri(i-1),b=ri(i+1),dth=wrapA(RT.head[b]-RT.head[a]);if(dth&&Math.sign(d)===Math.sign(dth)){const R=8/Math.abs(dth);if(Math.abs(d)>R*0.85)d=Math.sign(d)*R*0.85;}
+  const h=RT.head[i];o[0]=RT.px[i]+Math.cos(h)*d;o[1]=RT.pz[i]-Math.sin(h)*d;return o;}
+function buildTrackChunk(c){const hw=trackHW(),street=!RT.only,a0=c*TRKCH,nC=RT.closed?TRKCH:Math.min(TRKCH,RT.N-1-a0);if(nC<1)return null;
+  const G=[0,1,2,3,4].map(()=>({p:[],u:[]}));const _a=[0,0],_b=[0,0],_c=[0,0],_d=[0,0];
+  // faixa entre dois deslocamentos laterais, com altura acima do chão em cada borda
+  const strip=(gi,i,j,d0,d1,y0,y1,uv)=>{trkPt(i,d0,_a);trkPt(i,d1,_b);trkPt(j,d0,_c);trkPt(j,d1,_d);const g=G[gi];
+    const ya=H(_a[0],_a[1])+y0,yb=H(_b[0],_b[1])+y1,yc=H(_c[0],_c[1])+y0,yd=H(_d[0],_d[1])+y1;
+    g.p.push(_a[0],ya,_a[1],_c[0],yc,_c[1],_b[0],yb,_b[1], _b[0],yb,_b[1],_c[0],yc,_c[1],_d[0],yd,_d[1]);
+    const [u0,u1,v0,v1]=uv;g.u.push(u0,v0,u0,v1,u1,v0, u1,v0,u0,v1,u1,v1);};
+  // parede vertical numa linha lateral (meio-fio, borda da calçada)
+  const wall=(gi,i,j,d,y0,y1)=>{trkPt(i,d,_a);trkPt(j,d,_c);const g=G[gi],ha=H(_a[0],_a[1]),hc=H(_c[0],_c[1]);const f=d>0;
+    const P1=[_a[0],ha+y0,_a[1]],P2=[_a[0],ha+y1,_a[1]],P3=[_c[0],hc+y0,_c[1]],P4=[_c[0],hc+y1,_c[1]];
+    if(f)g.p.push(...P1,...P3,...P2,...P2,...P3,...P4);else g.p.push(...P1,...P2,...P3,...P2,...P4,...P3);for(let q=0;q<6;q++)g.u.push(0,0);};
+  const K=0.9,WK=2.6;
+  for(let k=0;k<nC;k++){const i=ri(a0+k),j=ri(a0+k+1),v0=(a0+k)*4,v1=v0+4;
+    strip(0,i,j,-hw,hw,0.03,0.03,[0,hw*2/7,v0/7,v1/7]);                                                    // asfalto
+    for(const sd of[-1,1]){const e0=sd*(hw-0.42),e1=sd*(hw-0.28);strip(1,i,j,Math.min(e0,e1),Math.max(e0,e1),0.045,0.045,[0,0,0,0]);   // linha de borda
+      const k0=sd*hw,k1=sd*(hw+K);strip(2,i,j,Math.min(k0,k1),Math.max(k0,k1),sd<0?0.13:0.04,sd<0?0.04:0.13,[sd<0?1:0,sd<0?0:1,v0/2.4,v1/2.4]);  // zebra
+      if(street){const w0=sd*(hw+K),w1=sd*(hw+K+WK);strip(3,i,j,Math.min(w0,w1),Math.max(w0,w1),0.2,0.2,[0,WK/2,v0/2,v1/2]);   // calçada
+        wall(4,i,j,sd*(hw+K),0.1,0.2);wall(4,i,j,sd*(hw+K+WK),-0.6,0.2);}}
+    if(street&&((a0+k)&1)===0)strip(1,i,j,-0.08,0.08,0.045,0.045,[0,0,0,0]);}                                 // faixa central tracejada
+  const g=new THREE.BufferGeometry(),P=[],U=[];let s=0;G.forEach((q,gi)=>{const n=q.p.length/3;if(!n)return;g.addGroup(s,n,gi);s+=n;P.push(...q.p);U.push(...q.u);});
+  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeVertexNormals();
+  const n=g.attributes.normal.array;for(let q=0;q<n.length;q+=3)if(n[q+1]>0.5){n[q]=0;n[q+1]=1;n[q+2]=0;}
+  const m=new THREE.Mesh(g,[TRK.asph,TRK.mark,TRK.kerb,TRK.walk,TRK.edge]);m.receiveShadow=true;m.renderOrder=-2;return m;}
+function updateTrack(idx){if(!deco||!RT)return;const T=deco.track||(deco.track={built:new Map(),last:-1});const c0=Math.floor(idx/TRKCH);if(c0===T.last)return;T.last=c0;
+  const nCh=Math.ceil((RT.closed?RT.N:RT.N-1)/TRKCH);
+  for(let d=-4;d<=12;d++){let c=c0+d;if(RT.closed)c=((c%nCh)+nCh)%nCh;else if(c<0||c>=nCh)continue;if(T.built.has(c))continue;const m=buildTrackChunk(c);T.built.set(c,m);if(m)deco.group.add(m);}}
 /* Recordes por trajeto (guardados no aparelho quando o navegador deixa) e carro-fantasma */
 const REC={mem:new Map(),
   key(){const r=PL.route;if(!r)return null;const c=r.coords,m=c[c.length>>1],e=c[c.length-1];
@@ -1504,7 +1589,7 @@ function syncMeshes(dt){const P=race.player;
   for(const c of race.cars){const m=c.mesh;const vis=!c.gone&&(c===P||Math.hypot(c.x-P.x,c.z-P.z)<420);m.visible=vis;carPose(c,vis);if(!vis)continue;m.position.set(c.x,c.y,c.z);m.rotation.set(-c.pitch,c.h,c.roll-(SPEC[c.type].lean||0)*c.steer*clamp(Math.abs(c.v)/SPEC[c.type].max,0,1));
     for(const w of m.userData.wheels)w.rotation.x+=c.v*dt/0.35;for(const f of m.userData.front)f.rotation.y=-c.steer*0.45;}
   ghostUpdate();fxUpdate(dt);
-  if(RT){updateChevrons(P.idx);updateRibbon(P.idx);updateLamps(P.idx);}}
+  if(RT){updateChevrons(P.idx);updateRibbon(P.idx);updateLamps(P.idx);updateTrack(P.idx);}}
 const CAMS=['Câmera perto','Câmera longe','Vista aérea'];const _po={},_pi={};
 function camPose(o){const P=race.player,sp=SPEC[P.type],R=race,m=S.cam;
   const back=m===0?sp.cam+Math.abs(P.v)*0.03:m===1?sp.cam*2.1+3+Math.abs(P.v)*0.04:64,h=m===0?sp.ch:m===1?sp.ch*2.3:74,la=m===2?24:6;
@@ -1754,6 +1839,10 @@ function initMenu(){
     const street=L.maplibreGL?L.maplibreGL({style:SVC.style}):L.layerGroup(),
       satl=L.tileLayer(SVC.sat,{maxZoom:19,attribution:(ARC?'Powered by Esri · ':'')+'Esri, Maxar, Earthstar Geographics'});street.addTo(map);
     L.control.layers({'Mapa':street,'Satélite':satl},null,{position:'topright',collapsed:false}).addTo(map);
+    // o mapa abre onde a pessoa está (última posição conhecida já de cara; depois a atual, se ela permitir)
+    try{const lp=JSON.parse(localStorage.getItem('rr-here')||'null');if(lp&&!MP.invite)map.setView(lp,14);}catch(e){}
+    if(navigator.geolocation&&!MP.invite&&!new URLSearchParams(location.search).get('sala'))navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];try{localStorage.setItem('rr-here',JSON.stringify(ll));}catch(e){}
+      if(!PL.pts.some(q=>q.lat!=null))map.setView(ll,15);},()=>{},{timeout:10000,maximumAge:600000});
     map.on('click',e=>{const i=PL.active;setPoint(i,e.latlng.lat,e.latlng.lng,e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5));reverseLabel(i);});
   }else{$('map').outerHTML='<p class="sum err">O mapa de pré-visualização não carregou. A busca por endereço continua funcionando.</p>';}
   $('abGeoTxt').textContent=ARC?'Esri (ArcGIS Location Platform).':'Photon/Komoot, Nominatim e OSRM (serviços públicos, uso pessoal).';
@@ -1766,7 +1855,7 @@ function initMenu(){
   const setLaps=n=>{S.laps=clamp(n,1,50);if(S.laps>1&&!$('circ').checked){$('circ').checked=true;if(!PL.fixed)reroute(true);}$('lapN').textContent=$('circ').checked?S.laps:1;updateSum();goState();};
   $('lapMinus').onclick=()=>setLaps(($('circ').checked?S.laps:1)-1);$('lapPlus').onclick=()=>setLaps(($('circ').checked?S.laps:1)+1);
   $('circ').onchange=()=>{if(!$('circ').checked)S.laps=1;else if(S.laps<2)S.laps=2;$('lapN').textContent=$('circ').checked?S.laps:1;reroute(true);};
-  const SIL={hatch:'M8 27v-9l10-3 12-8h28l14 8 20 3 8 5v4z',ev:'M8 27v-9q2-3 8-4l14-7h30q10 2 18 8l18 4q6 2 6 5v3z',suv:'M6 27v-12l10-2 10-9h38l12 9 24 2 6 5v7z',sedan:'M6 26v-8l10-2 14-9h40l16 9 22 2 6 5v3z',pickup:'M4 27v-12h50v-9h20l12 9 22 2 6 5v5z'};
+  const SIL={hatch:'M8 27v-9l10-3 12-8h28l14 8 20 3 8 5v4z',ev:'M8 27v-9q2-3 8-4l14-7h30q10 2 18 8l18 4q6 2 6 5v3z',suv:'M6 27v-12l10-2 10-9h38l12 9 24 2 6 5v7z',sedan:'M6 26v-8l10-2 14-9h40l16 9 22 2 6 5v3z',pickup:'M4 27v-12h50v-9h20l12 9 22 2 6 5v5z',muscle:'M3 26v-7l14-2 14-8h26l10 8 34 2 14 3v4z'};
   const saveCar=()=>{store.set('rr-car',JSON.stringify({car:S.car,model:S.model,color:S.color}));};
   try{const o=JSON.parse(store.get('rr-car')||'{}');if(o.car==='F'||o.car==='S')S.car=o.car;if(MODELS.some(m=>m[0]===o.model))S.model=o.model;if(COLORS.includes(o.color))S.color=o.color;}catch(e){}
   $('modelBox').innerHTML=MODELS.map(m=>'<button class="mdl" data-m="'+m[0]+'" aria-pressed="false"><svg viewBox="0 0 120 34" aria-hidden="true"><path d="'+SIL[m[0]]+'" fill="var(--signal)"/><circle cx="28" cy="27" r="6" fill="#0b0d11"/><circle cx="92" cy="27" r="6" fill="#0b0d11"/></svg><b>'+m[1]+'</b><small>'+m[2]+' · '+Math.round(SPEC[m[0]].max*3.6)+' km/h</small></button>').join('');
@@ -1981,12 +2070,293 @@ $('lbGo').onclick=mpStart;$('lbAddStage').onclick=mpPickStage;
 $('lbBots').onclick=e=>{const b=e.target.closest('button');if(b&&MP.host&&!champRun())mpRef('meta').update({botN:+b.dataset.v});};
 $('lbChamp').onchange=()=>{if(MP.host&&!champRun())mpRef('meta').update({champOn:$('lbChamp').checked,champ:null});};
 $('lbCopy').onclick=()=>{const v=$('lbLink').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{$('lbCopy').textContent='Copiado';setTimeout(()=>$('lbCopy').textContent='Copiar',1500);}).catch(()=>{$('lbLink').select();});};
-$('lbShare').onclick=()=>{const url=$('lbLink').value,text='Corre comigo no Rota Real! Sala '+MP.code;if(navigator.share)navigator.share({title:'Rota Real',text,url}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank');};
+$('lbShare').onclick=()=>{const url=$('lbLink').value,text=trCore('Corre comigo no Real Street! Sala '+MP.code);if(navigator.share)navigator.share({title:'Real Street',text,url}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank');};
 if(!KEYS.firebase){$('mpCreate').disabled=true;mpNote('O modo com amigos ainda não foi ativado neste jogo.');}
 {const q=new URLSearchParams(location.search).get('sala');if(q&&/^[A-Z0-9]{5}$/.test(q.toUpperCase())){MP.invite=q.toUpperCase();$('mpInvCode').textContent=MP.invite;$('mpInvite').hidden=false;$('mpCreate').textContent='Entrar na sala';
   if(!KEYS.firebase){$('mpInvite').textContent='Esse link é de uma sala para correr com amigos, mas o modo com amigos ainda não foi ativado neste jogo.';}
   else mpConnect().then(()=>{MP.code=MP.invite;return mpRef('meta').once('value');}).then(s=>{const m=s.val();MP.code=null;if(!m){mpNote('Essa sala não existe mais. Peça um link novo.',true);return;}
     if(S.car!==m.cls)$((m.cls==='F'?'carF':'carS')).click();mpApplyRoute(m.route);}).catch(()=>mpNote('Não consegui conectar à sala. Confira a internet.',true));}}
+
+/* ---------- Idiomas: a interface é escrita em português e traduzida na tela (inclusive textos que mudam durante o jogo) ---------- */
+const LANGS=[['pt','Português (BR)'],['en','English'],['es','Español'],['fr','Français'],['de','Deutsch'],['zh','中文']];
+// [português, inglês, espanhol, francês, alemão, chinês]
+const TR_ROWS=[
+['+ Parada','+ Stop','+ Parada','+ Étape','+ Zwischenstopp','+ 途经点'],
+['Parada','Stop','Parada','Étape','Zwischenstopp','途经点'],
+['Inverter','Swap','Invertir','Inverser','Tauschen','交换'],
+['Usar minha localização','Use my location','Usar mi ubicación','Utiliser ma position','Meinen Standort verwenden','使用我的位置'],
+['Minha localização','My location','Mi ubicación','Ma position','Mein Standort','我的位置'],
+['Circuito fechado (volta à largada)','Closed circuit (back to the start)','Circuito cerrado (vuelve a la salida)','Circuit fermé (retour au départ)','Rundkurs (zurück zum Start)','封闭赛道（回到起点）'],
+['Digite um endereço, toque no mapa ou cole um link de rota do Google Maps.','Type an address, tap the map or paste a Google Maps route link.','Escribe una dirección, toca el mapa o pega un enlace de ruta de Google Maps.','Saisissez une adresse, touchez la carte ou collez un lien d’itinéraire Google Maps.','Gib eine Adresse ein, tippe auf die Karte oder füge einen Google-Maps-Routenlink ein.','输入地址、点击地图，或粘贴 Google 地图路线链接。'],
+['Escolha largada e chegada como num app de mapas. O jogo monta a corrida em 3D por esse trajeto, sobre fotos de satélite, em qualquer rua, cidade ou país.','Pick a start and a finish like in a maps app. The game builds a 3D race along that route, over satellite photos, on any street, city or country.','Elige salida y llegada como en una app de mapas. El juego arma la carrera en 3D por ese trayecto, sobre fotos de satélite, en cualquier calle, ciudad o país.','Choisissez le départ et l’arrivée comme dans une appli de cartes. Le jeu crée la course en 3D sur ce trajet, sur des photos satellite, dans n’importe quelle rue, ville ou pays.','Wähle Start und Ziel wie in einer Karten-App. Das Spiel baut daraus ein 3D-Rennen über Satellitenbilder – in jeder Straße, Stadt und jedem Land.','像地图应用一样选择起点和终点。游戏会沿这条路线、在卫星照片上生成 3D 比赛，任何街道、城市或国家都可以。'],
+['Trajeto','Route','Trayecto','Trajet','Strecke','路线'],
+['Largada: endereço, rua ou cidade','Start: address, street or city','Salida: dirección, calle o ciudad','Départ : adresse, rue ou ville','Start: Adresse, Straße oder Stadt','起点：地址、街道或城市'],
+['Chegada (vazio = passeio livre)','Finish (empty = free ride)','Llegada (vacío = paseo libre)','Arrivée (vide = balade libre)','Ziel (leer = freie Fahrt)','终点（留空 = 自由驾驶）'],
+['Largada','Start','Salida','Départ','Start','起点'],
+['Chegada','Finish','Llegada','Arrivée','Ziel','终点'],
+['Ponto','Point','Punto','Point','Punkt','点'],
+['Circuitos de corrida','Race circuits','Circuitos de carreras','Circuits de course','Rennstrecken','赛车场'],
+['Circuitos de Fórmula 1','Formula 1 circuits','Circuitos de Fórmula 1','Circuits de Formule 1','Formel-1-Strecken','F1 赛道'],
+['Circuitos de Fórmula Indy','IndyCar circuits','Circuitos de IndyCar','Circuits IndyCar','IndyCar-Strecken','IndyCar 赛道'],
+['Fórmula 1…','Formula 1…','Fórmula 1…','Formule 1…','Formel 1…','F1…'],
+['Fórmula Indy…','IndyCar…','IndyCar…','IndyCar…','IndyCar…','IndyCar…'],
+['Ideias de trajeto','Route ideas','Ideas de trayecto','Idées de trajet','Streckenideen','路线推荐'],
+['Carro','Car','Auto','Voiture','Auto','赛车'],
+['Fórmula','Formula','Fórmula','Formule','Formel','方程式'],
+['Turismo','Touring','Turismo','Tourisme','Tourenwagen','房车'],
+['Até 280 km/h','Up to 280 km/h','Hasta 280 km/h','Jusqu’à 280 km/h','Bis 280 km/h','最高 280 km/h'],
+['Carros de passeio','Road cars','Autos de calle','Voitures de série','Straßenautos','民用车'],
+['Hatch','Hatchback','Hatchback','Citadine','Kompaktwagen','掀背车'],
+['Hatch elétrico','Electric hatchback','Hatchback eléctrico','Citadine électrique','Elektro-Kompaktwagen','电动掀背车'],
+['SUV compacto','Compact SUV','SUV compacto','SUV compact','Kompakt-SUV','紧凑型 SUV'],
+['Sedã','Sedan','Sedán','Berline','Limousine','轿车'],
+['Picape','Pickup','Pickup','Pick-up','Pickup','皮卡'],
+['Clássico','Classic','Clásico','Classique','Klassiker','经典车'],
+['Ágil e leve','Nimble and light','Ágil y ligero','Agile et légère','Wendig und leicht','灵活轻巧'],
+['Arranque forte, silencioso','Strong launch, silent','Arranque fuerte, silencioso','Démarrage puissant, silencieux','Starker Antritt, leise','起步强劲，安静'],
+['Alto, inclina mais na curva','Tall, leans more in corners','Alto, se inclina más en las curvas','Haut, penche plus en virage','Hoch, neigt sich mehr in Kurven','车身高，过弯更倾斜'],
+['Mais veloz na reta','Faster on straights','Más rápido en recta','Plus rapide en ligne droite','Schneller auf Geraden','直道更快'],
+['Pesada e robusta','Heavy and tough','Pesada y robusta','Lourd et robuste','Schwer und robust','沉重结实'],
+['Muscle car, ronco forte','Muscle car, loud roar','Muscle car, rugido fuerte','Muscle car, gros grondement','Muscle-Car, lauter Sound','肌肉车，轰鸣有力'],
+['Cor','Color','Color','Couleur','Farbe','颜色'],
+['Velocidade','Speed','Velocidad','Vitesse','Tempo','速度'],
+['Aceleração','Acceleration','Aceleración','Accélération','Beschleunigung','加速'],
+['Controle','Handling','Control','Maniabilité','Handling','操控'],
+['Prévia do carro escolhido','Preview of the chosen car','Vista previa del auto elegido','Aperçu de la voiture choisie','Vorschau des gewählten Autos','所选赛车预览'],
+['Adversários','Opponents','Rivales','Adversaires','Gegner','对手'],
+['mudar nomes','rename','cambiar nombres','renommer','Namen ändern','改名'],
+['mudar nome','rename','cambiar nombre','renommer','Namen ändern','改名'],
+['Voltas','Laps','Vueltas','Tours','Runden','圈数'],
+['Mais voltas','More laps','Más vueltas','Plus de tours','Mehr Runden','增加圈数'],
+['Menos voltas','Fewer laps','Menos vueltas','Moins de tours','Weniger Runden','减少圈数'],
+['Horário','Time of day','Horario','Moment','Tageszeit','时段'],
+['Dia','Day','Día','Jour','Tag','白天'],
+['Tarde','Sunset','Atardecer','Coucher','Abend','黄昏'],
+['Noite','Night','Noche','Nuit','Nacht','夜晚'],
+['Gráficos','Graphics','Gráficos','Graphismes','Grafik','画质'],
+['Alto','High','Alto','Élevé','Hoch','高'],
+['Leve','Light','Ligero','Léger','Leicht','流畅'],
+['Alto: sombras e mais árvores, com copas detalhadas. Leve: sem sombras, para celulares mais simples.','High: shadows and more detailed trees. Light: no real-time shadows, for simpler phones.','Alto: sombras y más árboles detallados. Ligero: sin sombras en tiempo real, para celulares más simples.','Élevé : ombres et arbres plus détaillés. Léger : sans ombres en temps réel, pour les téléphones plus modestes.','Hoch: Schatten und detailliertere Bäume. Leicht: ohne Echtzeitschatten, für einfachere Handys.','高：实时阴影和更精细的树木。流畅：无实时阴影，适合配置较低的手机。'],
+['Idioma','Language','Idioma','Langue','Sprache','语言'],
+['Correr com amigos','Race with friends','Correr con amigos','Courir entre amis','Mit Freunden fahren','和朋友比赛'],
+['Crie uma sala com o trajeto escolhido e mande o link para quem vai correr.','Create a room with the chosen route and send the link to whoever will race.','Crea una sala con el trayecto elegido y envía el enlace a quien vaya a correr.','Créez un salon avec le trajet choisi et envoyez le lien aux participants.','Erstelle einen Raum mit der gewählten Strecke und schicke den Link an alle Mitfahrer.','用所选路线创建房间，把链接发给要一起比赛的人。'],
+['Seu nome','Your name','Tu nombre','Votre nom','Dein Name','你的名字'],
+['Criar sala','Create room','Crear sala','Créer un salon','Raum erstellen','创建房间'],
+['Entrar na sala','Join room','Entrar a la sala','Rejoindre le salon','Raum beitreten','加入房间'],
+['Convite para correr na sala','Invitation to race in room','Invitación para correr en la sala','Invitation à courir dans le salon','Einladung zum Rennen im Raum','邀请你加入房间比赛'],
+['. Escolha seu carro, digite seu nome e toque em','. Choose your car, type your name and tap','. Elige tu auto, escribe tu nombre y toca','. Choisissez votre voiture, saisissez votre nom et touchez','. Wähle dein Auto, gib deinen Namen ein und tippe auf','。选择赛车，输入名字，然后点击'],
+['Créditos e privacidade','Credits and privacy','Créditos y privacidad','Crédits et confidentialité','Impressum und Datenschutz','鸣谢与隐私'],
+['Teclado: setas ou WASD · C troca a câmera · freio + curva derrapa · R volta para a rota · Esc pausa. No celular, use os botões na tela. O jogo baixa mapas enquanto você corre: prefira Wi-Fi.','Keyboard: arrows or WASD · C changes camera · brake + turn to drift · R returns to the route · Esc pauses. On phones, use the on-screen buttons. The game downloads maps while you drive: Wi-Fi is best.','Teclado: flechas o WASD · C cambia la cámara · freno + curva derrapa · R vuelve a la ruta · Esc pausa. En el celular, usa los botones en pantalla. El juego descarga mapas mientras corres: mejor con Wi-Fi.','Clavier : flèches ou WASD · C change de caméra · frein + virage pour drifter · R revient sur le trajet · Échap met en pause. Sur mobile, utilisez les boutons à l’écran. Le jeu télécharge des cartes pendant la course : préférez le Wi-Fi.','Tastatur: Pfeile oder WASD · C wechselt die Kamera · Bremse + Lenken zum Driften · R zurück zur Strecke · Esc Pause. Am Handy die Tasten auf dem Bildschirm nutzen. Das Spiel lädt beim Fahren Karten: am besten mit WLAN.','键盘：方向键或 WASD · C 切换视角 · 刹车加转向可漂移 · R 回到路线 · Esc 暂停。手机上请使用屏幕按钮。游戏会在驾驶时下载地图，建议使用 Wi-Fi。'],
+['Largar','Start','Largar','Départ','Start','出发'],
+['Passear livre','Free ride','Paseo libre','Balade libre','Freie Fahrt','自由驾驶'],
+['Passeio livre','Free ride','Paseo libre','Balade libre','Freie Fahrt','自由驾驶'],
+['Escolha a largada para começar.','Pick a start point to begin.','Elige la salida para empezar.','Choisissez le départ pour commencer.','Wähle einen Startpunkt.','先选择起点。'],
+['Calculando a rota…','Calculating the route…','Calculando la ruta…','Calcul de l’itinéraire…','Route wird berechnet…','正在计算路线…'],
+['Calculando…','Calculating…','Calculando…','Calcul…','Wird berechnet…','计算中…'],
+['Procurando os endereços…','Looking up the addresses…','Buscando las direcciones…','Recherche des adresses…','Adressen werden gesucht…','正在查找地址…'],
+['Sortear outro circuito','Pick another circuit','Sortear otro circuito','Tirer un autre circuit','Andere Strecke auslosen','换一个赛道'],
+['Seu recorde aqui:','Your record here:','Tu récord aquí:','Votre record ici :','Dein Rekord hier:','你在此的纪录：'],
+['(ida e volta)','(there and back)','(ida y vuelta)','(aller-retour)','(hin und zurück)','（往返）'],
+['Nada encontrado. Tente incluir a cidade.','Nothing found. Try adding the city.','No se encontró nada. Intenta incluir la ciudad.','Rien trouvé. Essayez d’ajouter la ville.','Nichts gefunden. Füge die Stadt hinzu.','未找到结果，请加上城市名。'],
+['O mapa de pré-visualização não carregou. A busca por endereço continua funcionando.','The preview map didn’t load. Address search still works.','El mapa de vista previa no cargó. La búsqueda de direcciones sigue funcionando.','La carte d’aperçu n’a pas chargé. La recherche d’adresse fonctionne toujours.','Die Vorschaukarte wurde nicht geladen. Die Adresssuche funktioniert weiterhin.','预览地图未能加载，地址搜索仍可使用。'],
+['Link curto do Google Maps não dá para ler. Abra o link no navegador e copie o endereço completo da barra.','Short Google Maps links can’t be read. Open the link in the browser and copy the full address from the bar.','No se puede leer un enlace corto de Google Maps. Ábrelo en el navegador y copia la dirección completa de la barra.','Un lien court Google Maps ne peut pas être lu. Ouvrez-le dans le navigateur et copiez l’adresse complète de la barre.','Kurze Google-Maps-Links können nicht gelesen werden. Öffne den Link im Browser und kopiere die vollständige Adresse aus der Leiste.','无法读取 Google 地图短链接。请在浏览器中打开链接，并复制地址栏中的完整网址。'],
+['Não consegui acessar a busca de endereços. Confira a internet ou toque no mapa para marcar o ponto.','Couldn’t reach address search. Check your connection or tap the map to set the point.','No pude acceder a la búsqueda de direcciones. Revisa la conexión o toca el mapa para marcar el punto.','Impossible d’accéder à la recherche d’adresses. Vérifiez la connexion ou touchez la carte pour placer le point.','Adresssuche nicht erreichbar. Prüfe die Verbindung oder tippe auf die Karte, um den Punkt zu setzen.','无法连接地址搜索。请检查网络，或点击地图标记位置。'],
+['Não consegui buscar esse endereço agora. Tente de novo ou toque no mapa.','Couldn’t look up that address right now. Try again or tap the map.','No pude buscar esa dirección ahora. Intenta de nuevo o toca el mapa.','Impossible de chercher cette adresse pour l’instant. Réessayez ou touchez la carte.','Diese Adresse konnte gerade nicht gesucht werden. Versuch es erneut oder tippe auf die Karte.','暂时无法搜索该地址，请重试或点击地图。'],
+['Não consegui calcular a rota agora. Confira a internet e tente de novo.','Couldn’t calculate the route right now. Check your connection and try again.','No pude calcular la ruta ahora. Revisa la conexión e intenta de nuevo.','Impossible de calculer l’itinéraire pour l’instant. Vérifiez la connexion et réessayez.','Route konnte gerade nicht berechnet werden. Prüfe die Verbindung und versuch es erneut.','暂时无法计算路线，请检查网络后重试。'],
+['Não existe caminho de carro entre esses pontos. Escolha outros.','There’s no driving route between these points. Pick others.','No hay camino en auto entre esos puntos. Elige otros.','Aucun trajet en voiture entre ces points. Choisissez-en d’autres.','Zwischen diesen Punkten gibt es keine Autoroute. Wähle andere.','这些点之间没有可行车路线，请另选。'],
+['Esse trajeto é curto demais para uma corrida. Afaste a chegada.','This route is too short for a race. Move the finish farther away.','Ese trayecto es demasiado corto para una carrera. Aleja la llegada.','Ce trajet est trop court pour une course. Éloignez l’arrivée.','Diese Strecke ist zu kurz für ein Rennen. Leg das Ziel weiter weg.','路线太短，无法比赛。请把终点设远一些。'],
+['Trajeto longo demais (mais de 3.000 km). Escolha pontos mais próximos.','Route too long (over 3,000 km). Pick closer points.','Trayecto demasiado largo (más de 3.000 km). Elige puntos más cercanos.','Trajet trop long (plus de 3 000 km). Choisissez des points plus proches.','Strecke zu lang (über 3.000 km). Wähle näher liegende Punkte.','路线太长（超过 3000 公里），请选择更近的点。'],
+['Este navegador não informa a localização. Digite o endereço.','This browser doesn’t share location. Type the address.','Este navegador no informa la ubicación. Escribe la dirección.','Ce navigateur ne fournit pas la position. Saisissez l’adresse.','Dieser Browser gibt keinen Standort an. Gib die Adresse ein.','此浏览器无法提供位置，请输入地址。'],
+['Não consegui ler sua localização. Digite o endereço ou toque no mapa.','Couldn’t read your location. Type the address or tap the map.','No pude leer tu ubicación. Escribe la dirección o toca el mapa.','Impossible de lire votre position. Saisissez l’adresse ou touchez la carte.','Standort konnte nicht gelesen werden. Gib die Adresse ein oder tippe auf die Karte.','无法获取你的位置，请输入地址或点击地图。'],
+['Toque em Largar para começar o passeio.','Tap Start to begin the ride.','Toca Largar para empezar el paseo.','Touchez Départ pour commencer la balade.','Tippe auf Start, um loszufahren.','点击“出发”开始驾驶。'],
+['Confira o percurso e toque em Largar.','Check the route and tap Start.','Revisa el recorrido y toca Largar.','Vérifiez le parcours et touchez Départ.','Prüfe die Strecke und tippe auf Start.','查看路线后点击“出发”。'],
+['Vista aérea do trajeto','Aerial view of the route','Vista aérea del trayecto','Vue aérienne du trajet','Luftbild der Strecke','路线鸟瞰'],
+['Vista aérea','Aerial view','Vista aérea','Vue aérienne','Luftbild','鸟瞰'],
+['Câmera perto','Close camera','Cámara cerca','Caméra proche','Nahe Kamera','近景视角'],
+['Câmera longe','Far camera','Cámara lejos','Caméra éloignée','Ferne Kamera','远景视角'],
+['Preparando','Preparing','Preparando','Préparation','Vorbereitung','准备中'],
+['Carregando','Loading','Cargando','Chargement','Wird geladen','加载中'],
+['Lendo o relevo do terreno…','Reading the terrain…','Leyendo el relieve del terreno…','Lecture du relief…','Gelände wird gelesen…','正在读取地形…'],
+['Montando o mundo em 3D…','Building the 3D world…','Armando el mundo en 3D…','Construction du monde 3D…','3D-Welt wird aufgebaut…','正在构建 3D 世界…'],
+['Largando…','Starting…','Largando…','Départ…','Start…','出发…'],
+['Trocar trajeto','Change route','Cambiar trayecto','Changer de trajet','Strecke ändern','更换路线'],
+['Pausa','Paused','Pausa','Pause','Pause','暂停'],
+['Pausar','Pause','Pausar','Pause','Pause','暂停'],
+['Pausa (Esc)','Pause (Esc)','Pausa (Esc)','Pause (Échap)','Pause (Esc)','暂停 (Esc)'],
+['Continuar','Resume','Continuar','Reprendre','Weiter','继续'],
+['Reiniciar','Restart','Reiniciar','Recommencer','Neustart','重新开始'],
+['Voltar à rota','Back to route','Volver a la ruta','Retour au trajet','Zurück zur Strecke','回到路线'],
+['Voltar para a rota','Back to the route','Volver a la ruta','Retour au trajet','Zurück zur Strecke','回到路线'],
+['Voltar para a rota (R)','Back to the route (R)','Volver a la ruta (R)','Retour au trajet (R)','Zurück zur Strecke (R)','回到路线 (R)'],
+['Trocar câmera','Change camera','Cambiar cámara','Changer de caméra','Kamera wechseln','切换视角'],
+['Trocar câmera (C)','Change camera (C)','Cambiar cámara (C)','Changer de caméra (C)','Kamera wechseln (C)','切换视角 (C)'],
+['Ligar ou desligar o som','Sound on or off','Activar o desactivar el sonido','Activer ou couper le son','Ton an oder aus','开关声音'],
+['Som do motor','Engine sound','Sonido del motor','Son du moteur','Motorsound','引擎声'],
+['Virar à esquerda','Turn left','Girar a la izquierda','Tourner à gauche','Links lenken','左转'],
+['Virar à direita','Turn right','Girar a la derecha','Tourner à droite','Rechts lenken','右转'],
+['ACELERA','GAS','ACELERA','GAZ','GAS','油门'],
+['FREIO','BRAKE','FRENO','FREIN','BREMSE','刹车'],
+['Pista 3D','3D track','Pista 3D','Piste 3D','3D-Strecke','3D 赛道'],
+['VÁCUO','DRAFT','REBUFO','ASPIRATION','WINDSCHATTEN','尾流'],
+['Vai!','Go!','¡Ya!','Partez !','Los!','出发！'],
+['Contramão','Wrong way','Contramano','Sens interdit','Falsche Richtung','逆行'],
+['Fora da rota: toque em ↺','Off route: tap ↺','Fuera de la ruta: toca ↺','Hors trajet : touchez ↺','Abseits der Strecke: tippe auf ↺','偏离路线：点击 ↺'],
+['Última volta','Final lap','Última vuelta','Dernier tour','Letzte Runde','最后一圈'],
+['Novo recorde','New record','Nuevo récord','Nouveau record','Neuer Rekord','新纪录'],
+['Bandeirada','Chequered flag','Bandera a cuadros','Drapeau à damier','Zielflagge','冲线'],
+['Vitória','Victory','Victoria','Victoire','Sieg','胜利'],
+['Tempo final','Final time','Tiempo final','Temps final','Endzeit','最终用时'],
+['Tempo','Time','Tiempo','Temps','Zeit','用时'],
+['Distância','Distance','Distancia','Distance','Distanz','距离'],
+['Média','Average','Promedio','Moyenne','Schnitt','平均'],
+['Recorde','Record','Récord','Record','Rekord','纪录'],
+['primeiro tempo','first time','primer tiempo','premier temps','erste Zeit','首次成绩'],
+['Correr de novo','Race again','Correr de nuevo','Recourir','Nochmal fahren','再赛一次'],
+['na pista','on track','en pista','en piste','auf der Strecke','在赛道上'],
+['Você','You','Tú','Vous','Du','你'],
+['fantasma','ghost','fantasma','fantôme','Geist','幽灵车'],
+['Sala','Room','Sala','Salon','Raum','房间'],
+['Link da sala','Room link','Enlace de la sala','Lien du salon','Raumlink','房间链接'],
+['Copiar','Copy','Copiar','Copier','Kopieren','复制'],
+['Copiado','Copied','Copiado','Copié','Kopiert','已复制'],
+['Enviar','Share','Enviar','Envoyer','Teilen','分享'],
+['Pilotos na sala','Drivers in the room','Pilotos en la sala','Pilotes dans le salon','Fahrer im Raum','房间内车手'],
+['anfitrião','host','anfitrión','hôte','Gastgeber','房主'],
+['Adversários do computador','Computer opponents','Rivales de la computadora','Adversaires ordinateur','Computergegner','电脑对手'],
+['Campeonato: cada piloto escolhe etapas','Championship: each driver picks rounds','Campeonato: cada piloto elige etapas','Championnat : chaque pilote choisit des manches','Meisterschaft: jeder Fahrer wählt Läufe','锦标赛：每位车手选择分站'],
+['Etapas do campeonato','Championship rounds','Etapas del campeonato','Manches du championnat','Meisterschaftsläufe','锦标赛分站'],
+['Adicionar etapa','Add round','Agregar etapa','Ajouter une manche','Lauf hinzufügen','添加分站'],
+['Cada piloto pode adicionar até 3 etapas: um trajeto de rua ou um circuito de F1 ou Indy. As etapas se alternam entre os pilotos.','Each driver can add up to 3 rounds: a street route or an F1 or Indy circuit. Rounds alternate between drivers.','Cada piloto puede agregar hasta 3 etapas: un trayecto de calle o un circuito de F1 o Indy. Las etapas se alternan entre los pilotos.','Chaque pilote peut ajouter jusqu’à 3 manches : un trajet urbain ou un circuit de F1 ou d’Indy. Les manches alternent entre les pilotes.','Jeder Fahrer kann bis zu 3 Läufe hinzufügen: eine Straßenstrecke oder eine F1- bzw. Indy-Strecke. Die Läufe wechseln sich zwischen den Fahrern ab.','每位车手最多可添加 3 个分站：街道路线或 F1、Indy 赛道。分站在车手之间轮流进行。'],
+['Nenhuma etapa ainda.','No rounds yet.','Ninguna etapa todavía.','Aucune manche pour l’instant.','Noch keine Läufe.','还没有分站。'],
+['Confirmar etapa','Confirm round','Confirmar etapa','Confirmer la manche','Lauf bestätigen','确认分站'],
+['Cancelar','Cancel','Cancelar','Annuler','Abbrechen','取消'],
+['cancelar','cancel','cancelar','annuler','abbrechen','取消'],
+['Classificação','Standings','Clasificación','Classement','Wertung','积分榜'],
+['Começar campeonato','Start championship','Empezar campeonato','Lancer le championnat','Meisterschaft starten','开始锦标赛'],
+['Próxima etapa','Next round','Próxima etapa','Manche suivante','Nächster Lauf','下一分站'],
+['Encerrar campeonato','End championship','Terminar campeonato','Terminer le championnat','Meisterschaft beenden','结束锦标赛'],
+['Voltar à sala','Back to room','Volver a la sala','Retour au salon','Zurück zum Raum','返回房间'],
+['Sair da sala','Leave room','Salir de la sala','Quitter le salon','Raum verlassen','离开房间'],
+['O anfitrião inicia a próxima etapa.','The host starts the next round.','El anfitrión inicia la próxima etapa.','L’hôte lance la manche suivante.','Der Gastgeber startet den nächsten Lauf.','由房主开始下一分站。'],
+['Mande o link para seus amigos. Você também pode largar sozinho.','Send the link to your friends. You can also start alone.','Envía el enlace a tus amigos. También puedes largar solo.','Envoyez le lien à vos amis. Vous pouvez aussi partir seul.','Schick den Link an deine Freunde. Du kannst auch allein starten.','把链接发给朋友。你也可以单独出发。'],
+['Quando todos estiverem aqui, toque em Largar.','When everyone is here, tap Start.','Cuando todos estén aquí, toca Largar.','Quand tout le monde est là, touchez Départ.','Wenn alle da sind, tippe auf Start.','所有人到齐后点击“出发”。'],
+['Aguardando o anfitrião largar.','Waiting for the host to start.','Esperando que el anfitrión largue.','En attente du départ par l’hôte.','Warte auf den Start durch den Gastgeber.','等待房主出发。'],
+['Ninguém escolheu etapa ainda. Toque em Adicionar etapa.','Nobody has picked a round yet. Tap Add round.','Nadie eligió etapa todavía. Toca Agregar etapa.','Personne n’a encore choisi de manche. Touchez Ajouter une manche.','Noch niemand hat einen Lauf gewählt. Tippe auf Lauf hinzufügen.','还没有人选择分站。请点击“添加分站”。'],
+['Não consegui largar. Confira a internet.','Couldn’t start. Check your connection.','No pude largar. Revisa la conexión.','Impossible de démarrer. Vérifiez la connexion.','Start nicht möglich. Prüfe die Verbindung.','无法出发，请检查网络。'],
+['Entrando na sala…','Joining the room…','Entrando a la sala…','Connexion au salon…','Raum wird betreten…','正在加入房间…'],
+['Criando a sala…','Creating the room…','Creando la sala…','Création du salon…','Raum wird erstellt…','正在创建房间…'],
+['Você saiu da sala.','You left the room.','Saliste de la sala.','Vous avez quitté le salon.','Du hast den Raum verlassen.','你已离开房间。'],
+['A sala foi encerrada.','The room was closed.','La sala fue cerrada.','Le salon a été fermé.','Der Raum wurde geschlossen.','房间已关闭。'],
+['A sala está cheia (8 pilotos).','The room is full (8 drivers).','La sala está llena (8 pilotos).','Le salon est plein (8 pilotes).','Der Raum ist voll (8 Fahrer).','房间已满（8 名车手）。'],
+['Essa sala não existe mais. Peça um link novo.','This room no longer exists. Ask for a new link.','Esa sala ya no existe. Pide un enlace nuevo.','Ce salon n’existe plus. Demandez un nouveau lien.','Diesen Raum gibt es nicht mehr. Frag nach einem neuen Link.','该房间已不存在，请索取新链接。'],
+['Escolha um trajeto ou circuito antes de criar a sala.','Pick a route or circuit before creating the room.','Elige un trayecto o circuito antes de crear la sala.','Choisissez un trajet ou un circuit avant de créer le salon.','Wähle eine Strecke, bevor du den Raum erstellst.','创建房间前请先选择路线或赛道。'],
+['Escolha um trajeto ou circuito para a etapa.','Pick a route or circuit for the round.','Elige un trayecto o circuito para la etapa.','Choisissez un trajet ou un circuit pour la manche.','Wähle eine Strecke für den Lauf.','请为该分站选择路线或赛道。'],
+['Escolha o trajeto ou circuito da sua etapa e toque em','Pick the route or circuit for your round and tap','Elige el trayecto o circuito de tu etapa y toca','Choisissez le trajet ou le circuit de votre manche et touchez','Wähle die Strecke für deinen Lauf und tippe auf','选择你的分站路线或赛道，然后点击'],
+['Não consegui conectar à sala. Confira a internet e tente de novo.','Couldn’t connect to the room. Check your connection and try again.','No pude conectar a la sala. Revisa la conexión e intenta de nuevo.','Impossible de se connecter au salon. Vérifiez la connexion et réessayez.','Keine Verbindung zum Raum. Prüfe die Verbindung und versuch es erneut.','无法连接房间，请检查网络后重试。'],
+['Não consegui conectar à sala. Confira a internet.','Couldn’t connect to the room. Check your connection.','No pude conectar a la sala. Revisa la conexión.','Impossible de se connecter au salon. Vérifiez la connexion.','Keine Verbindung zum Raum. Prüfe die Verbindung.','无法连接房间，请检查网络。'],
+['Não consegui criar a sala. Confira a internet e tente de novo.','Couldn’t create the room. Check your connection and try again.','No pude crear la sala. Revisa la conexión e intenta de nuevo.','Impossible de créer le salon. Vérifiez la connexion et réessayez.','Raum konnte nicht erstellt werden. Prüfe die Verbindung und versuch es erneut.','无法创建房间，请检查网络后重试。'],
+['Não consegui mudar o nome. Confira a internet.','Couldn’t change the name. Check your connection.','No pude cambiar el nombre. Revisa la conexión.','Impossible de changer le nom. Vérifiez la connexion.','Name konnte nicht geändert werden. Prüfe die Verbindung.','无法修改名字，请检查网络。'],
+['Não consegui salvar a etapa. Confira a internet.','Couldn’t save the round. Check your connection.','No pude guardar la etapa. Revisa la conexión.','Impossible d’enregistrer la manche. Vérifiez la connexion.','Lauf konnte nicht gespeichert werden. Prüfe die Verbindung.','无法保存分站，请检查网络。'],
+['O modo com amigos ainda não foi ativado neste jogo.','Friends mode isn’t enabled in this game yet.','El modo con amigos aún no está activado en este juego.','Le mode entre amis n’est pas encore activé dans ce jeu.','Der Freunde-Modus ist in diesem Spiel noch nicht aktiviert.','本游戏尚未启用好友模式。'],
+['Esse link é de uma sala para correr com amigos, mas o modo com amigos ainda não foi ativado neste jogo.','This link is for a friends room, but friends mode isn’t enabled in this game yet.','Este enlace es de una sala para correr con amigos, pero el modo con amigos aún no está activado en este juego.','Ce lien mène à un salon entre amis, mais ce mode n’est pas encore activé dans ce jeu.','Dieser Link gehört zu einem Freunde-Raum, aber der Freunde-Modus ist hier noch nicht aktiviert.','此链接是好友房间，但本游戏尚未启用好友模式。'],
+['Seu nome na sala','Your name in the room','Tu nombre en la sala','Votre nom dans le salon','Dein Name im Raum','你在房间中的名字'],
+['Piloto','Driver','Piloto','Pilote','Fahrer','车手'],
+['Computador','Computer','Computadora','Ordinateur','Computer','电脑'],
+['Nomes dos adversários','Opponent names','Nombres de los rivales','Noms des adversaires','Gegnernamen','对手名字'],
+['Mude como quiser os nomes dos pilotos do computador. Vale para as corridas sozinho e para as salas que você criar.','Rename the computer drivers however you like. Applies to solo races and to rooms you create.','Cambia como quieras los nombres de los pilotos de la computadora. Vale para las carreras solo y para las salas que crees.','Renommez les pilotes ordinateur comme vous voulez. Valable en solo et dans les salons que vous créez.','Benenne die Computerfahrer nach Belieben um. Gilt für Solorennen und für Räume, die du erstellst.','随意修改电脑车手的名字，适用于单人比赛和你创建的房间。'],
+['Salvar','Save','Guardar','Enregistrer','Speichern','保存'],
+['Restaurar nomes','Restore names','Restaurar nombres','Rétablir les noms','Namen zurücksetzen','恢复默认名字'],
+['Fechar','Close','Cerrar','Fermer','Schließen','关闭'],
+['Créditos','Credits','Créditos','Crédits','Impressum','鸣谢'],
+['Mapas e dados','Maps and data','Mapas y datos','Cartes et données','Karten und Daten','地图与数据'],
+['Privacidade','Privacy','Privacidad','Confidentialité','Datenschutz','隐私'],
+['Fotos de satélite e mapa: Esri, Maxar, Earthstar Geographics e comunidade de usuários do GIS.','Satellite photos and map: Esri, Maxar, Earthstar Geographics and the GIS user community.','Fotos satelitales y mapa: Esri, Maxar, Earthstar Geographics y la comunidad de usuarios de GIS.','Photos satellite et carte : Esri, Maxar, Earthstar Geographics et la communauté des utilisateurs SIG.','Satellitenbilder und Karte: Esri, Maxar, Earthstar Geographics und die GIS-Community.','卫星照片与地图：Esri、Maxar、Earthstar Geographics 及 GIS 用户社区。'],
+['Busca de endereços e rotas:','Address search and routing:','Búsqueda de direcciones y rutas:','Recherche d’adresses et itinéraires :','Adresssuche und Routen:','地址搜索与路线：'],
+['Photon/Komoot, Nominatim e OSRM (serviços públicos, uso pessoal).','Photon/Komoot, Nominatim and OSRM (public services, personal use).','Photon/Komoot, Nominatim y OSRM (servicios públicos, uso personal).','Photon/Komoot, Nominatim et OSRM (services publics, usage personnel).','Photon/Komoot, Nominatim und OSRM (öffentliche Dienste, private Nutzung).','Photon/Komoot、Nominatim 与 OSRM（公共服务，个人使用）。'],
+['Ruas, prédios e nomes: OpenFreeMap © OpenMapTiles, dados © colaboradores do OpenStreetMap (ODbL).','Streets, buildings and names: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors (ODbL).','Calles, edificios y nombres: OpenFreeMap © OpenMapTiles, datos © colaboradores de OpenStreetMap (ODbL).','Rues, bâtiments et noms : OpenFreeMap © OpenMapTiles, données © contributeurs OpenStreetMap (ODbL).','Straßen, Gebäude und Namen: OpenFreeMap © OpenMapTiles, Daten © OpenStreetMap-Mitwirkende (ODbL).','街道、建筑与名称：OpenFreeMap © OpenMapTiles，数据 © OpenStreetMap 贡献者 (ODbL)。'],
+['Relevo: Terrain Tiles (Mapzen, AWS Open Data), com dados SRTM, GMTED, ETOPO1 e outros.','Terrain: Terrain Tiles (Mapzen, AWS Open Data), with SRTM, GMTED, ETOPO1 and other data.','Relieve: Terrain Tiles (Mapzen, AWS Open Data), con datos SRTM, GMTED, ETOPO1 y otros.','Relief : Terrain Tiles (Mapzen, AWS Open Data), avec des données SRTM, GMTED, ETOPO1 et autres.','Gelände: Terrain Tiles (Mapzen, AWS Open Data) mit SRTM-, GMTED-, ETOPO1- und weiteren Daten.','地形：Terrain Tiles（Mapzen、AWS Open Data），使用 SRTM、GMTED、ETOPO1 等数据。'],
+['Traçados de Fórmula 1: projeto f1-circuits de Tomislav Bacinger (licença MIT). Traçados da Indy: OpenStreetMap.','Formula 1 layouts: f1-circuits project by Tomislav Bacinger (MIT license). Indy layouts: OpenStreetMap.','Trazados de Fórmula 1: proyecto f1-circuits de Tomislav Bacinger (licencia MIT). Trazados de Indy: OpenStreetMap.','Tracés de Formule 1 : projet f1-circuits de Tomislav Bacinger (licence MIT). Tracés Indy : OpenStreetMap.','Formel-1-Strecken: Projekt f1-circuits von Tomislav Bacinger (MIT-Lizenz). Indy-Strecken: OpenStreetMap.','F1 赛道走向：Tomislav Bacinger 的 f1-circuits 项目（MIT 许可）。Indy 赛道：OpenStreetMap。'],
+['Fórmula 1, Indy e nomes de circuitos pertencem aos seus donos. Este jogo não tem ligação com eles.','Formula 1, Indy and circuit names belong to their owners. This game is not affiliated with them.','Fórmula 1, Indy y los nombres de circuitos pertenecen a sus dueños. Este juego no tiene relación con ellos.','Formule 1, Indy et les noms de circuits appartiennent à leurs propriétaires. Ce jeu n’a aucun lien avec eux.','Formel 1, Indy und Streckennamen gehören ihren Inhabern. Dieses Spiel steht in keiner Verbindung zu ihnen.','F1、Indy 及赛道名称归其所有者所有，本游戏与其无关。'],
+['O jogo não pede cadastro e não coleta dados pessoais. Seus recordes ficam guardados só neste aparelho. Os endereços que você digita e o trajeto são enviados aos serviços de mapa acima para fazer a busca, a rota e baixar as imagens. A localização do aparelho só é usada, se você permitir, para abrir o mapa onde você está e marcar a largada.','The game needs no sign-up and collects no personal data. Your records are stored only on this device. Addresses you type and the route are sent to the map services above for search, routing and imagery. Device location is used to center the map on where you are and only if you allow it.','El juego no pide registro ni recopila datos personales. Tus récords se guardan solo en este dispositivo. Las direcciones que escribes y el trayecto se envían a los servicios de mapas de arriba para buscar, calcular la ruta y descargar las imágenes. La ubicación del dispositivo solo se usa si la permites.','Le jeu ne demande pas d’inscription et ne collecte aucune donnée personnelle. Vos records restent sur cet appareil. Les adresses saisies et le trajet sont envoyés aux services de cartes ci-dessus pour la recherche, l’itinéraire et les images. La position de l’appareil n’est utilisée que si vous l’autorisez.','Das Spiel braucht keine Anmeldung und sammelt keine persönlichen Daten. Deine Rekorde bleiben auf diesem Gerät. Eingegebene Adressen und die Strecke werden für Suche, Route und Bilder an die oben genannten Kartendienste gesendet. Der Gerätestandort wird nur genutzt, wenn du es erlaubst.','游戏无需注册，也不收集个人数据。你的纪录只保存在本设备上。你输入的地址和路线会发送给上述地图服务，用于搜索、计算路线和下载图像。仅在你允许时才会使用设备位置。'],
+['Mapa','Map','Mapa','Carte','Karte','地图'],
+['Satélite','Satellite','Satélite','Satellite','Satellit','卫星'],
+['Melhor volta —','Best lap —','Mejor vuelta —','Meilleur tour —','Beste Runde —','最快圈 —'],
+['SHOPPING','MALL','CENTRO COMERCIAL','CENTRE COMMERCIAL','EINKAUFSZENTRUM','购物中心'],
+['SUPERMERCADO','SUPERMARKET','SUPERMERCADO','SUPERMARCHÉ','SUPERMARKT','超市'],
+['ESTÁDIO','STADIUM','ESTADIO','STADE','STADION','体育场'],
+['POSTO','GAS STATION','GASOLINERA','STATION-SERVICE','TANKSTELLE','加油站'],
+['HOSPITAL','HOSPITAL','HOSPITAL','HÔPITAL','KRANKENHAUS','医院'],
+['HOTEL','HOTEL','HOTEL','HÔTEL','HOTEL','酒店'],
+['Mônaco: circuito pelo Cassino','Monaco: circuit past the Casino','Mónaco: circuito por el Casino','Monaco : circuit par le Casino','Monaco: Runde am Casino','摩纳哥：经过赌场的赛道'],
+['Entre cidades: Curitiba → São Paulo','Between cities: Curitiba → São Paulo','Entre ciudades: Curitiba → São Paulo','Entre villes : Curitiba → São Paulo','Zwischen Städten: Curitiba → São Paulo','城际：库里蒂巴 → 圣保罗'],
+['Paris: Arco do Triunfo → Torre Eiffel','Paris: Arc de Triomphe → Eiffel Tower','París: Arco del Triunfo → Torre Eiffel','Paris : Arc de Triomphe → Tour Eiffel','Paris: Triumphbogen → Eiffelturm','巴黎：凯旋门 → 埃菲尔铁塔'],
+['Jacarepaguá (Rio, demolido)','Jacarepaguá (Rio, demolished)','Jacarepaguá (Río, demolido)','Jacarepaguá (Rio, démoli)','Jacarepaguá (Rio, abgerissen)','雅卡雷帕瓜（里约，已拆除）'],
+['Indianápolis (misto)','Indianapolis (road course)','Indianápolis (mixto)','Indianapolis (routier)','Indianapolis (Rundkurs)','印第安纳波利斯（公路赛道）'],
+['Indianápolis (oval)','Indianapolis (oval)','Indianápolis (óvalo)','Indianapolis (ovale)','Indianapolis (Oval)','印第安纳波利斯（椭圆）'],
+['Losail (Catar)','Losail (Qatar)','Losail (Catar)','Losail (Qatar)','Losail (Katar)','卢赛尔（卡塔尔）'],
+['Marina Bay (Singapura)','Marina Bay (Singapore)','Marina Bay (Singapur)','Marina Bay (Singapour)','Marina Bay (Singapur)','滨海湾（新加坡）'],
+['Bahrein (Sakhir)','Bahrain (Sakhir)','Baréin (Sakhir)','Bahreïn (Sakhir)','Bahrain (Sakhir)','巴林（萨基尔）'],
+['Hermanos Rodríguez (México)','Hermanos Rodríguez (Mexico)','Hermanos Rodríguez (México)','Hermanos Rodríguez (Mexique)','Hermanos Rodríguez (Mexiko)','罗德里格斯兄弟（墨西哥）'],
+['Madring (Madri)','Madring (Madrid)','Madring (Madrid)','Madring (Madrid)','Madring (Madrid)','马德里赛道'],
+['Mônaco','Monaco','Mónaco','Monaco','Monaco','摩纳哥'],
+['Qual a rua mais próxima?','Nearest street?','¿Cuál es la calle más cercana?','Rue la plus proche ?','Nächste Straße?','最近的街道？'],
+];
+// textos com partes variáveis
+const TR_PATS=[
+[/^Você está na sala (\w+)\.$/,['You are in room $1.','Estás en la sala $1.','Vous êtes dans le salon $1.','Du bist im Raum $1.','你已进入房间 $1。']],
+[/^Volta (\d+)$/i,['Lap $1','Vuelta $1','Tour $1','Runde $1','第 $1 圈']],
+[/^VOLTA (\d+)\/(\d+)$/,['LAP $1/$2','VUELTA $1/$2','TOUR $1/$2','RUNDE $1/$2','第 $1/$2 圈']],
+[/^Melhor volta (.+)$/,['Best lap $1','Mejor vuelta $1','Meilleur tour $1','Beste Runde $1','最快圈 $1']],
+[/^Percorrido (.+)$/,['Driven $1','Recorrido $1','Parcouru $1','Gefahren $1','已行驶 $1']],
+[/^Recorde (.+)$/,['Record $T1','Récord $T1','Record $T1','Rekord $T1','纪录 $T1']],
+[/^novo! antes (.+)$/,['new! was $1','¡nuevo! antes $1','nouveau ! avant $1','neu! vorher $1','新纪录！之前 $1']],
+[/^(.+) até o fim$/,['$1 to go','faltan $1','$1 restants','noch $1','剩余 $1']],
+[/^Largada em (\d+) s$/,['Start in $1 s','Salida en $1 s','Départ dans $1 s','Start in $1 s','$1 秒后出发']],
+[/^Campeonato · etapa (\d+) de (\d+)$/,['Championship · round $1 of $2','Campeonato · etapa $1 de $2','Championnat · manche $1 sur $2','Meisterschaft · Lauf $1 von $2','锦标赛 · 第 $1/$2 站']],
+[/^Campeonato: etapa (\d+) de (\d+)$/,['Championship: round $1 of $2','Campeonato: etapa $1 de $2','Championnat : manche $1 sur $2','Meisterschaft: Lauf $1 von $2','锦标赛：第 $1/$2 站']],
+[/^Correr etapa (\d+)$/,['Race round $1','Correr etapa $1','Courir la manche $1','Lauf $1 fahren','开始第 $1 站']],
+[/^Sua etapa (\d+): (.+)$/,['Your round $1: $2','Tu etapa $1: $2','Votre manche $1 : $2','Dein Lauf $1: $2','你的第 $1 站：$2']],
+[/^Campeão: (.+)$/,['Champion: $1','Campeón: $1','Champion : $1','Meister: $1','冠军：$1']],
+[/^(.+) \(você\)$/,['$1 (you)','$1 (tú)','$1 (vous)','$1 (du)','$1（你）']],
+[/^(.+) \(saiu\)$/,['$1 (left)','$1 (salió)','$1 (parti)','$1 (weg)','$1（已离开）']],
+[/^(\d+) adversários do computador$/,['$1 computer opponents','$1 rivales de la computadora','$1 adversaires ordinateur','$1 Computergegner','$1 个电脑对手']],
+[/^sem adversários do computador$/,['no computer opponents','sin rivales de la computadora','sans adversaires ordinateur','keine Computergegner','无电脑对手']],
+[/^campeonato$/,['championship','campeonato','championnat','Meisterschaft','锦标赛']],
+[/^(.+) em (\d+) voltas?$/,['$1 over $2 laps','$1 en $2 vueltas','$1 en $2 tours','$1 in $2 Runden','$1，共 $2 圈']],
+[/^em (\d+) voltas?( \(ida e volta\))?( · cerca de)?$/,['over $1 laps$T2$T3','en $1 vueltas$T2$T3','en $1 tours$T2$T3','in $1 Runden$T2$T3','共 $1 圈$T2$T3']],
+[/^· cerca de$/,['· about','· cerca de','· environ','· etwa','· 约']],
+[/^\((ida e volta)\)$/,['(there and back)','(ida y vuelta)','(aller-retour)','(hin und zurück)','（往返）']],
+[/^de (.+)$/,['by $T1','en $T1','en $T1','mit $T1','驾驶$T1']],
+[/^Nome do adversário (\d+)$/,['Opponent name $1','Nombre del rival $1','Nom de l’adversaire $1','Gegnername $1','对手名字 $1']],
+[/^Não achei (um dos endereços|alguns endereços)\. Corrija o campo ou toque no mapa\.$/,['Couldn’t find $T1. Fix the field or tap the map.','No encontré $T1. Corrige el campo o toca el mapa.','Introuvable : $T1. Corrigez le champ ou touchez la carte.','$T1 nicht gefunden. Korrigiere das Feld oder tippe auf die Karte.','找不到$T1，请修改或点击地图。']],
+[/^um dos endereços$/,['one of the addresses','una de las direcciones','une des adresses','eine der Adressen','其中一个地址']],
+[/^alguns endereços$/,['some addresses','algunas direcciones','certaines adresses','einige Adressen','部分地址']],
+[/^Corre comigo no Real Street! Sala (\w+)$/,['Race me in Real Street! Room $1','¡Corre conmigo en Real Street! Sala $1','Viens courir avec moi sur Real Street ! Salon $1','Fahr gegen mich in Real Street! Raum $1','来 Real Street 和我比赛！房间 $1']],
+[/^(\d+) pts$/,['$1 pts','$1 pts','$1 pts','$1 Pkt.','$1 分']],
+[/^Piloto (\w{3})$/,['Driver $1','Piloto $1','Pilote $1','Fahrer $1','车手 $1']],
+];
+const LG={cur:'pt',dict:null,orig:new WeakMap(),done:new WeakMap(),busy:false};
+function trBuild(){const i=LANGS.findIndex(l=>l[0]===LG.cur);LG.idx=i;LG.dict=new Map();if(i<=0)return;for(const r of TR_ROWS)LG.dict.set(r[0],r[i]);}
+function trCore(s){if(LG.idx<=0||!s)return s;const k=s.trim();if(!k)return s;const pre=s.slice(0,s.indexOf(k)),post=s.slice(s.indexOf(k)+k.length);
+  if(!/[A-Za-zÀ-ÿ]/.test(k))return s;let r=LG.dict.get(k);
+  if(r==null)for(const [re,arr] of TR_PATS){const m=k.match(re);if(m){const tg=n=>m[n]?(m[n].match(/^\s*/)[0]+trCore(m[n].trim())):'';r=arr[LG.idx-1].replace(/\$T(\d)/g,(_,n)=>tg(n)).replace(/\$(\d)/g,(_,n)=>m[n]||'');break;}}
+  if(r==null&&k.includes(' · ')){const p=k.split(' · '),t=p.map(x=>trCore(x));if(t.some((x,i)=>x!==p[i]))r=t.join(' · ');}
+  return r==null?s:pre+r+post;}
+const TR_ATTR=['placeholder','aria-label','title'];
+function trNode(n){if(n.nodeType===3){const cur=n.nodeValue;if(LG.done.get(n)===cur)return;const src=cur;LG.orig.set(n,src);const out=trCore(src);LG.done.set(n,out);if(out!==cur)n.nodeValue=out;return;}
+  if(n.nodeType!==1)return;const tg=n.tagName;if(tg==='SCRIPT'||tg==='STYLE'||n.classList&&n.classList.contains('leaflet-pane'))return;
+  for(const a of TR_ATTR){if(!n.hasAttribute(a))continue;const key='data-i18n-'+a,v=n.getAttribute(a);let src=n.getAttribute(key);if(src===null||(v!==n.getAttribute(key+'-t'))){src=v;n.setAttribute(key,src);}const out=trCore(src);n.setAttribute(key+'-t',out);if(out!==v)n.setAttribute(a,out);}
+  for(const c of n.childNodes)trNode(c);}
+// volta todos os textos ao português original e traduz de novo (ao trocar de idioma)
+function trReset(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(LG.orig.has(n)&&LG.done.get(n)===n.nodeValue){n.nodeValue=LG.orig.get(n);}LG.done.delete(n);}
+  root.querySelectorAll('[data-i18n-placeholder],[data-i18n-aria-label],[data-i18n-title]').forEach(e=>{for(const a of TR_ATTR){const s=e.getAttribute('data-i18n-'+a);if(s!==null){e.setAttribute(a,s);e.removeAttribute('data-i18n-'+a+'-t');}}});}
+function setLang(l){if(!LANGS.some(x=>x[0]===l))l='pt';LG.busy=true;trReset(document.body);LG.cur=l;trBuild();document.documentElement.lang=l==='pt'?'pt-BR':l==='zh'?'zh-CN':l;try{localStorage.setItem('rr-lang',l);}catch(e){}
+  trNode(document.body);document.title='Real Street';LG.busy=false;const sel=document.getElementById('lang');if(sel)sel.value=l;SIGNTEX.clear();}
+function initLang(){let l='pt';try{l=localStorage.getItem('rr-lang')||'';}catch(e){}if(!l){const n=(navigator.language||'pt').toLowerCase().slice(0,2);l=LANGS.some(x=>x[0]===n)?n:'pt';}
+  const sel=document.getElementById('lang');if(sel){sel.innerHTML=LANGS.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');sel.onchange=()=>setLang(sel.value);}
+  new MutationObserver(ms=>{if(LG.busy||LG.idx<=0)return;LG.busy=true;for(const m of ms){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trNode(m.target);else for(const a of m.addedNodes)trNode(a);}LG.busy=false;})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TR_ATTR});
+  setLang(l);}
 
 /* ---------- Garagem: prévia 3D do carro no menu ---------- */
 const GAR={r:null,scene:null,cam:null,car:null,key:'',vis:true,a:0.7,t:0};
@@ -2013,6 +2383,7 @@ function garageLoop(t){requestAnimationFrame(garageLoop);if(!GAR.r||!GAR.vis||S.
   if(cv.width!==Math.round(w*GAR.r.getPixelRatio()))GAR.r.setSize(w,hh,false);const isF=carKey()==='F',L=isF?5.4:CARDEF[carKey()==='S'?'sedan':carKey()].L;
   GAR.cam.aspect=w/hh;GAR.cam.updateProjectionMatrix();const dist=L*1.22+1.5;GAR.cam.position.set(dist*0.12,dist*0.28,dist);GAR.cam.lookAt(w>420?-0.6:0,0.55,0);GAR.r.render(GAR.scene,GAR.cam);}
 initMenu();requestAnimationFrame(loop);try{garageInit();}catch(e){console.warn(e);}
+try{initLang();}catch(e){console.warn(e);}
 </script>
 </body>
 </html>
