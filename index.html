@@ -146,6 +146,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline
   .nav{top:calc(182px + env(safe-area-inset-top,0px));left:auto;right:calc(10px + env(safe-area-inset-right,0px));transform:none;align-items:flex-end;max-width:calc(100% - 184px)}
 }
 .pads .grp{display:flex;gap:10px;pointer-events:auto}
+.pads .col{display:flex;flex-direction:column;gap:10px;pointer-events:auto}.pads .col.r{align-items:flex-end}
+.pads .sm{height:50px;font-size:16px}.pads .pz{width:74px;font-size:18px;letter-spacing:0}
 .pads button{touch-action:none;border:2px solid rgba(255,255,255,.3);background:rgba(18,21,28,.55);border-radius:14px;font-family:var(--display);font-weight:800;letter-spacing:.06em}
 .pads .st{width:74px;height:84px;font-size:28px}
 .pads .ped{width:74px;height:96px;font-size:13px;letter-spacing:.03em}
@@ -229,8 +231,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline
   <div class="speed"><i id="draft" hidden>VÁCUO</i><b id="spd">0</b><span>KM/H</span></div>
   <div class="attr" id="attr">Imagens Esri, Maxar, Earthstar Geographics · Mapa OpenFreeMap © OpenMapTiles © OpenStreetMap · Relevo Mapzen/AWS</div>
   <div class="pads">
-    <div class="grp"><button class="st" id="pL" aria-label="Virar à esquerda">◀</button><button class="st" id="pR" aria-label="Virar à direita">▶</button></div>
-    <div class="grp"><button class="ped" id="pB">FREIO</button><button class="ped gas" id="pA">ACELERA</button></div>
+    <div class="col"><button class="sm" id="pBack" aria-label="Olhar para trás">↶ TRÁS</button><div class="grp"><button class="st" id="pL" aria-label="Virar à esquerda">◀</button><button class="st" id="pR" aria-label="Virar à direita">▶</button></div></div>
+    <div class="col r"><button class="sm pz" id="pPause" aria-label="Pausar">❚❚</button><div class="grp"><button class="ped" id="pB">FREIO</button><button class="ped gas" id="pA">ACELERA</button></div></div>
   </div>
 </div>
 
@@ -1519,7 +1521,7 @@ function setupRace(){
   makeDeco(RT?Math.min(RT.N-6,6+Math.round((n-1)*1.7)):0);
 }
 
-const keys={},touch={L:0,R:0,A:0,B:0};
+const keys={},touch={L:0,R:0,A:0,B:0,LB:0};
 function playerInput(dt,car){
   const left=keys.ArrowLeft||keys.KeyA||touch.L,right=keys.ArrowRight||keys.KeyD||touch.R;const target=(right?1:0)-(left?1:0);
   const rate=target===0?7:(Math.sign(target)!==Math.sign(car.steer)?9:4.2);car.steer+=clamp(target-car.steer,-rate*dt,rate*dt);
@@ -1643,11 +1645,11 @@ function syncMeshes(dt){const P=race.player;
   ghostUpdate();fxUpdate(dt);
   if(RT){updateChevrons(P.idx);updateRibbon(P.idx);updateLamps(P.idx);updateTrack(P.idx);}}
 const CAMS=['Câmera perto','Câmera longe','Vista aérea'];const _po={},_pi={};
-function camPose(o){const P=race.player,sp=SPEC[P.type],R=race,m=S.cam;
+function camPose(o){const P=race.player,sp=SPEC[P.type],R=race,m=S.cam,lb=m!==2&&(keys.KeyB||touch.LB)&&S.state==='race',ch=R.camH+(lb?Math.PI:0),fw=lb?-1:1;
   const back=m===0?sp.cam+Math.abs(P.v)*0.03:m===1?sp.cam*2.1+3+Math.abs(P.v)*0.04:64,h=m===0?sp.ch:m===1?sp.ch*2.3:74,la=m===2?24:6;
-  o.px=P.x-Math.sin(R.camH)*back;o.pz=P.z-Math.cos(R.camH)*back;o.py=Math.max(P.y+h,H(o.px,o.pz)+1.4);o.tx=P.x+Math.sin(P.h)*la;o.ty=P.y+(m===2?0:1.1);o.tz=P.z+Math.cos(P.h)*la;}
+  o.px=P.x-Math.sin(ch)*back;o.pz=P.z-Math.cos(ch)*back;o.py=Math.max(P.y+h,H(o.px,o.pz)+1.4);o.tx=P.x+Math.sin(P.h)*la*fw;o.ty=P.y+(m===2?0:1.1);o.tz=P.z+Math.cos(P.h)*la*fw;}
 function chaseCam(dt,snap){
-  const P=race.player,sp=SPEC[P.type],R=race;R.camH+=wrapA(P.h-R.camH)*(snap?1:1-Math.exp(-(S.cam===2?2:4.5)*dt));camPose(_po);const k=snap?1:1-Math.exp(-8*dt);
+  const P=race.player,sp=SPEC[P.type],R=race;const lbn=!!(keys.KeyB||touch.LB);if(lbn!==!!R.lbPrev){R.lbPrev=lbn;snap=true;}R.camH+=wrapA(P.h-R.camH)*(snap?1:1-Math.exp(-(S.cam===2?2:4.5)*dt));camPose(_po);const k=snap?1:1-Math.exp(-8*dt);
   camera.position.x+=(_po.px-camera.position.x)*k;camera.position.z+=(_po.pz-camera.position.z)*k;camera.position.y+=(_po.py-camera.position.y)*k;
   if(S.cam!==2){let db=Infinity;for(let s=0;s<=6;s++){const u=s/6;db=Math.min(db,deckBottom(P.x+(camera.position.x-P.x)*u,P.z+(camera.position.z-P.z)*u));}   // viaduto entre o carro e a câmera: a câmera desce para baixo dele
     if(db<1e9&&P.y<db-1.5&&camera.position.y>db-0.6)camera.position.y=db-0.6;}
@@ -2114,7 +2116,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;for(const k in to
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 const pad=(id,k)=>{const b=$(id);const on=e=>{e.preventDefault();touch[k]=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(_){}};const off=()=>{touch[k]=0;b.classList.remove('on');};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault());};
-pad('pL','L');pad('pR','R');pad('pA','A');pad('pB','B');
+pad('pL','L');pad('pR','R');pad('pA','A');pad('pB','B');pad('pBack','LB');$('pPause').onclick=e=>{e.preventDefault();pause();};
 $('attr').textContent=(ARC?'Powered by Esri · ':'')+'Imagens Esri, Maxar, Earthstar Geographics · Mapa OpenFreeMap © OpenMapTiles © OpenStreetMap · Relevo Mapzen/AWS'+(ARC?'':' · Rotas OSRM');
 $('mpName').value=store.get('rr-name');$('mpName').onchange=()=>store.set('rr-name',$('mpName').value.trim());
 $('mpCreate').onclick=mpCreate;$('lbLeave').onclick=()=>mpLeave();
@@ -2244,6 +2246,8 @@ const TR_ROWS=[
 ['Trocar câmera (C)','Change camera (C)','Cambiar cámara (C)','Changer de caméra (C)','Kamera wechseln (C)','切换视角 (C)'],
 ['Ligar ou desligar o som','Sound on or off','Activar o desactivar el sonido','Activer ou couper le son','Ton an oder aus','开关声音'],
 ['Som do motor','Engine sound','Sonido del motor','Son du moteur','Motorsound','引擎声'],
+['Olhar para trás','Look back','Mirar atrás','Regarder derrière','Nach hinten schauen','向后看'],
+['↶ TRÁS','↶ BACK','↶ ATRÁS','↶ ARRIÈRE','↶ HINTEN','↶ 后视'],
 ['Virar à esquerda','Turn left','Girar a la izquierda','Tourner à gauche','Links lenken','左转'],
 ['Virar à direita','Turn right','Girar a la derecha','Tourner à droite','Rechts lenken','右转'],
 ['ACELERA','GAS','ACELERA','GAZ','GAS','油门'],
