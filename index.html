@@ -740,9 +740,9 @@ const _tm=new THREE.Matrix4(),_tq=new THREE.Quaternion(),_tv=new THREE.Vector3()
 // ponto mais próximo do trajeto da corrida (para saber se a copa cai em cima da pista)
 function routeNear(x,z){if(!RT)return null;const l=RT.index.get(cellKey(Math.floor(x/32),Math.floor(z/32)));if(!l)return null;let best=null;
   for(const q of l){const o=q*5,ax=RT.segs[o],az=RT.segs[o+1],dx=RT.segs[o+2]-ax,dz=RT.segs[o+3]-az,l2=dx*dx+dz*dz;let t=l2>0?((x-ax)*dx+(z-az)*dz)/l2:0;t=t<0?0:t>1?1:t;
-    const px=ax+dx*t,pz=az+dz*t,d=Math.hypot(x-px,z-pz);if(!best||d<best.d){const L=Math.sqrt(l2)||1;best={d,px,pz,nx:dz/L,nz:-dx/L,side:Math.sign((x-px)*dz/L+(z-pz)*-dx/L)||1};}}return best;}
+    const px=ax+dx*t,pz=az+dz*t,d=Math.hypot(x-px,z-pz);if(!best||d<best.d){const L=Math.sqrt(l2)||1;best={d,i:q*3,px,pz,nx:dz/L,nz:-dx/L,side:Math.sign((x-px)*dz/L+(z-pz)*-dx/L)||1};}}return best;}
 function buildTrees(rec){
-  const d=rec.pix;rec.pix=null;rec.trees=false;if(!d)return;const hi=S.gfx==='alto',o=PR.origin(17,rec.tx,rec.ty),Sz=o[2],n=Math.max(8,Math.floor(Sz/7.5)),cap=hi?170:90;let list=[];const bl=treeBlds(o[0]-10,o[1]-10,o[0]+Sz+10,o[1]+Sz+10);try{satHouses(rec,d,o,bl);}catch(e){console.warn(e);}
+  const d=rec.pix;rec.pix=null;rec.trees=false;if(!d)return;const hi=S.gfx==='alto',o=PR.origin(17,rec.tx,rec.ty),Sz=o[2],n=Math.max(8,Math.floor(Sz/7.5)),cap=hi?170:90;let list=[];canopyScan(d,o);const bl=treeBlds(o[0]-10,o[1]-10,o[0]+Sz+10,o[1]+Sz+10);try{satHouses(rec,d,o,bl);}catch(e){console.warn(e);}
   const out=RT&&!RT.only?trackHW()+0.8+2.2:RT?trackHW()+1.2:0,moved=[];
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const h1=Math.abs(Math.sin(i*127.1+j*311.7+rec.tx*17.3)*43758.5453)%1,h2=Math.abs(Math.sin(i*269.5+j*183.3+rec.ty*7.1)*43758.5453)%1;
     const u=(i+0.2+h1*0.6)/n,v=(j+0.2+h2*0.6)/n,px=clamp(Math.round(u*256),2,253),py=clamp(Math.round(v*256),2,253);let r=0,g=0,b=0,s=0,s2=0;
@@ -751,11 +751,60 @@ function buildTrees(rec){
     let X=o[0]+u*Sz,Z=o[1]+v*Sz;if(nearBld(bl,X,Z,2.5))continue;
     // copa em cima da pista (vista de cima): a árvore vai para a calçada, e a copa e a sombra cobrem a rua
     const rn=out?routeNear(X,Z):null;let mv=false;
+    if(rn&&rn.d<out+3.5&&!RT.only&&RT.can){const c=canopyAt(rn.i,false);if(tunSide(c,1)||tunSide(c,-1))continue;}   // aqui quem cobre a rua é o túnel de árvores
     if(rn&&rn.d<out+0.6){if(RT.only)continue;const off=trackHW()+0.8+1.5;X=rn.px+rn.nx*off*rn.side;Z=rn.pz+rn.nz*off*rn.side;if(moved.some(m=>Math.hypot(m[0]-X,m[1]-Z)<13)||nearBld(bl,X,Z,3))continue;moved.push([X,Z]);mv=true;}
     if(!mv){const nr=nearest(X,Z);if(nr&&nr.d<nr.hw+1.4)continue;}
     if(W.stads&&W.stads.some(s=>Math.hypot(s.cx-X,s.cz-Z)<Math.sqrt(s.area)&&inPoly(s.p,s.p.length/2,X,Z)))continue;list.push([X-o[0],Z-o[1],r,g,b,h1,h2,H(X,Z),mv]);}
   if(list.length>cap){const keep=list.filter(q=>q[8]),rest=list.filter(q=>!q[8]),st=rest.length/Math.max(1,cap-keep.length),l2=keep.slice(0,cap);for(let k=0;l2.length<cap&&k<rest.length;k++)l2.push(rest[Math.floor(k*st)]||rest[k]);list=l2;}
   rec.trees=placeTrees(list,o[0],o[1],hi);}
+
+/* ---------- Túnel de árvores: onde a foto de satélite mostra copas fechando a rua, as árvores das duas calçadas se encontram por cima da pista ---------- */
+const TUNR=6.45;   // distância do tronco ao centro da rua
+const TUNN=(()=>{let s=23;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  // unidade: tronco em x=0, rua para +x (centro em x=TUNR), arco de galhos e folhas subindo da calçada até passar do centro
+  const arch=u=>[-1.6+u*(TUNR+2.9),5.6+Math.sin(Math.min(1,u*1.12)*Math.PI*0.56)*3.5];
+  const leaves=(n,inner)=>{const P=[],N=[],U=[];for(let k=0;k<n;k++){const u=inner?0.09+0.91*(k+rnd())/n:0.07+0.93*(k+rnd())/n,[ax,ay]=arch(u),up=rnd(),x=ax+(rnd()-0.5)*1.6,y=ay+up*up*2.6-0.1,z=(rnd()+rnd()-1)*5.0,sz=1.9+rnd()*rnd()*2.6;
+      const g=new THREE.PlaneGeometry(sz,sz);g.rotateZ(rnd()*6.28);g.rotateX(-Math.PI/2+(rnd()-0.5)*(up>0.5?1.9:1.1));g.rotateZ((rnd()-0.5)*(up>0.5?1.7:0.9));g.rotateY(rnd()*6.28);g.translate(x,y,z);const p=g.attributes.position,uv=g.attributes.uv;
+      for(const i of g.index.array){let px=p.getX(i),py=p.getY(i),pz=p.getZ(i);const low=px>1.6?4.75:3.7;if(py<low)py=low+(low-py)*0.15;P.push(px,py,pz);const nx=(px-ax)*0.4,ny=py-ay+0.9,nz=(pz-z)*0.3,l=Math.hypot(nx,ny,nz)||1;N.push(nx/l,ny/l,nz/l);U.push(uv.getX(i),uv.getY(i));}g.dispose();}
+    // franja baixa sobre a calçada
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeBoundingSphere();return g;};
+  // tronco e galhos: tubos afinando ao longo de uma curva
+  const tube=(pts,r0,r1,seg)=>{const P=[],N=[],rings=[];pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],t=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),n1=new THREE.Vector3(0,0,1).cross(t);if(n1.lengthSq()<0.01)n1.set(1,0,0);n1.normalize();const n2=t.clone().cross(n1),r=r0+(r1-r0)*i/(pts.length-1);rings.push(Array.from({length:seg},(_,k)=>{const c=Math.cos(k/seg*6.2832),q=Math.sin(k/seg*6.2832),nn=[n1.x*c+n2.x*q,n1.y*c+n2.y*q,n1.z*c+n2.z*q];return [[p[0]+nn[0]*r,p[1]+nn[1]*r,p[2]+nn[2]*r],nn];}));});
+    for(let i=0;i+1<rings.length;i++)for(let k=0;k<seg;k++){const A=rings[i][k],B=rings[i][(k+1)%seg],C_=rings[i+1][(k+1)%seg],D=rings[i+1][k];for(const q of[A,B,C_,A,C_,D]){P.push(...q[0]);N.push(...q[1]);}}return [P,N];};
+  const T=[tube([[0,-0.6,0],[0.02,1.2,0.03],[0.12,2.8,-0.04],[0.35,4.4,0.05]],0.34,0.2,7),
+    tube([[0.33,4.2,0.05],[1.3,6.1,0.5],[2.9,7.6,0.9],[4.9,8.6,1.2],[6.7,8.9,1.1]],0.17,0.045,5),tube([[0.35,4.3,0.05],[1.2,6.4,-0.9],[2.6,8.0,-2.0],[4.6,9.0,-2.9]],0.15,0.04,5),
+    tube([[0.3,4.2,0],[-0.3,6.0,0.8],[-0.9,7.6,1.9]],0.13,0.04,5),tube([[0.34,4.4,0],[0.6,6.6,1.3],[1.5,8.4,2.9]],0.12,0.035,5)];
+  const trunk=new THREE.BufferGeometry(),TP=[],TN=[];for(const [p,n] of T){for(const v of p)TP.push(v);for(const v of n)TN.push(v);}trunk.setAttribute('position',new THREE.Float32BufferAttribute(TP,3));trunk.setAttribute('normal',new THREE.Float32BufferAttribute(TN,3));
+  const leaf=new THREE.MeshLambertMaterial({map:TREE.leaf.map,alphaTest:0.5,side:THREE.DoubleSide,emissive:0x5a6b2c,emissiveMap:TREE.leaf.map});   // luz do sol atravessando a folha
+  const barkM=new THREE.MeshLambertMaterial({color:0x453d35,side:THREE.DoubleSide});
+  const o={hi:[leaves(66,false),leaves(52,true)],lo:[leaves(36,false),leaves(30,true)],trunk,leaf,bark:barkM};[...o.hi,...o.lo,trunk,leaf,barkM].forEach(q=>SHARED.add(q));return o;})();
+// quanto da rua está coberto por copa em cada ponto do trajeto (total, lado -, lado +); -1 = foto ainda não chegou
+function canopyScan(d,o){if(!RT||RT.only)return;const N=RT.N;if(!RT.can){RT.can=new Float32Array(N).fill(-1);RT.canL=new Float32Array(N);RT.canR=new Float32Array(N);}const Sz=o[2],k=256/Sz;
+  const g=(x,z)=>{const u=Math.floor((x-o[0])*k),v=Math.floor((z-o[1])*k);if(u<0||v<0||u>255||v>255)return -1;const i=(v*256+u)*4,r=d[i],q=d[i+1],b=d[i+2];return q>r+3&&q>b+5&&0.3*r+0.59*q+0.11*b<120?1:0;};
+  for(let i=0;i<N;i++){const x=RT.px[i],z=RT.pz[i];if(x<o[0]||z<o[1]||x>=o[0]+Sz||z>=o[1]+Sz)continue;const c=Math.cos(RT.head[i]),s=-Math.sin(RT.head[i]);let best=-1,bl=0,br=0;
+    for(const sh of[0,-3,3]){let n=0,t=0,nl=0,l=0,nr=0,r=0;for(let q=-4;q<=4;q++){const w=g(x+c*(q+sh),z+s*(q+sh));if(w<0)continue;n++;t+=w;if(q<0){nl++;l+=w;}if(q>0){nr++;r+=w;}}if(n>3&&t/n>best+0.01){best=t/n;bl=nl?l/nl:0;br=nr?r/nr:0;}}
+    RT.can[i]=Math.max(0,best);RT.canL[i]=bl;RT.canR[i]=br;}}
+// média em volta do ponto: [total, lado -, lado +]; null enquanto faltar foto
+function canopyAt(i,strict){if(!RT||!RT.can)return null;let n=0,t=0,l=0,r=0;for(let k=-4;k<=4;k++){let j=i+k;if(RT.closed)j=ri(j);else if(j<0||j>=RT.N)continue;if(RT.can[j]<0){if(strict)return null;continue;}n++;t+=RT.can[j];l+=RT.canL[j];r+=RT.canR[j];}return n?[t/n,l/n,r/n]:null;}
+const tunSide=(c,sd)=>!!c&&(c[0]>0.52&&(sd<0?c[1]:c[2])>0.3||(sd<0?c[1]:c[2])>0.66&&c[0]>0.4);
+// outra rua cruzando nesse ponto? (o tronco não pode nascer no meio do cruzamento)
+function crossStreet(x,z,h){const key=cellKey(Math.floor(x/32),Math.floor(z/32)),tx=Math.sin(h),tz=Math.cos(h);for(const rec of W.vt.values()){const l=rec.index&&rec.index.get(key);if(!l)continue;const A=rec.roads;
+    for(const q of l){const o=q*5,ax=A[o],az=A[o+1],dx=A[o+2]-ax,dz=A[o+3]-az,L=Math.hypot(dx,dz)||1;if(Math.abs(dx*tz-dz*tx)/L<0.5)continue;const t=clamp(((x-ax)*dx+(z-az)*dz)/(L*L),0,1);if(Math.hypot(x-ax-dx*t,z-az-dz*t)<Math.min(A[o+4],6)+0.6)return true;}}return false;}
+function buildTunnel(c){const hi=S.gfx==='alto',L=[[],[]],hw=trackHW(),off=hw+1.65,ob=[0,0],a0=c*TRKCH,n=Math.min(TRKCH,RT.N-a0);const x0=RT.px[a0],z0=RT.pz[a0],bl=treeBlds(Math.min(x0,RT.px[a0+n-1])-60,Math.min(z0,RT.pz[a0+n-1])-60,Math.max(x0,RT.px[a0+n-1])+60,Math.max(z0,RT.pz[a0+n-1])+60);
+  for(let k=0;k<n;k++){const i=a0+k,sd=k%2===0?-1:1,h2=Math.abs(Math.sin(i*12.99)*43758.5)%1;if(!sd)continue;if(!RT.closed&&(i<3||i>RT.N-4))continue;
+    if(!tunSide(canopyAt(i,true),sd)&&!(tunSide(canopyAt(i-5,false),sd)&&tunSide(canopyAt(i+5,false),sd)))continue;   // buraco curto entre duas copas também fechaconst j=i;trkPt(j,sd*off,ob);const h=RT.head[j],X=ob[0]+Math.sin(h)*(h2-0.5)*2.2,Z=ob[1]+Math.cos(h)*(h2-0.5)*2.2;
+    if(deckBottom(RT.px[j],RT.pz[j])<Infinity||crossStreet(X,Z,h)||nearBld(bl,X,Z,0.25))continue;
+    L[nearBld(bl,X,Z,3.2)?1:0].push([X,Z,sd>0?h+Math.PI:h,h2,(h2*7.7)%1,RT.px[j],RT.pz[j]]);}
+  const out=[];if(!L[0].length&&!L[1].length)return out;const ox=x0,oz=z0,all=[...L[0],...L[1]],put=(q,k,im)=>{const s=0.94+q[3]*0.14;_tq.setFromAxisAngle(_ty,q[2]);_tv.set(q[0]-ox,H(q[5],q[6])+0.15,q[1]-oz);_ts.set(1,s,0.92+q[4]*0.22);_tm.compose(_tv,_tq,_ts);im.setMatrixAt(k,_tm);};
+  const tr=new THREE.InstancedMesh(TUNN.trunk,TUNN.bark,all.length);all.forEach((q,k)=>put(q,k,tr));out.push(tr);
+  L.forEach((l,v)=>{if(!l.length)return;const im=new THREE.InstancedMesh((hi?TUNN.hi:TUNN.lo)[v],TUNN.leaf,l.length);im.customDepthMaterial=TREE.leafDepth;l.forEach((q,k)=>{put(q,k,im);const t=0.86+q[4]*0.28;_tc.setRGB(t*(0.96+q[3]*0.1),t,t*0.94);im.setColorAt(k,_tc);});im.instanceColor.needsUpdate=true;out.push(im);});
+  if(!ENV.shadow&&TOD[S.tod].shadow>0){const sh=new THREE.InstancedMesh(TREE.shGeo,TREE.shMat,all.length);all.forEach((q,k)=>{const x=q[0]*0.45+q[5]*0.55,z=q[1]*0.45+q[6]*0.55;_tq.setFromAxisAngle(_ty,q[4]*6.28);_tv.set(x-ox,H(x,z)+0.24,z-oz);_ts.set(10,1,10);_tm.compose(_tv,_tq,_ts);sh.setMatrixAt(k,_tm);});sh.renderOrder=-1;sh.userData.noCast=true;out.push(sh);}
+  for(const im of out){im.position.set(ox,0,oz);im.castShadow=!im.userData.noCast;im.frustumCulled=false;deco.group.add(im);}return out;}
+// monta um trecho por quadro, quando a foto e os prédios daquele trecho já chegaram; solta os que ficaram longe
+function tunnelStep(idx){if(!deco||!RT||RT.only||!RT.can||W.mapMode)return;const T=deco.tun||(deco.tun=new Map()),nCh=Math.ceil(RT.N/TRKCH),c0=Math.floor(idx/TRKCH);
+  if(W.frame%60===0)for(const [c,l] of T){let d=Math.abs(c-c0);if(RT.closed)d=Math.min(d,nCh-d);if(d>7){for(const im of l){deco.group.remove(im);im.dispose&&im.dispose();}T.delete(c);}}
+  for(let d=-1;d<=3;d++){let c=c0+d;if(RT.closed)c=((c%nCh)+nCh)%nCh;else if(c<0||c>=nCh)continue;if(T.has(c))continue;const a=c*TRKCH,b=Math.min(RT.N,a+TRKCH);let ok=true;for(let i=Math.max(0,a-4);i<Math.min(RT.N,b+4);i++)if(RT.can[i]<0){ok=false;break;}
+    if(!ok)continue;if(W.vtUrl&&!W.vtFail){const [tx,ty]=PR.tile(14,RT.px[a],RT.pz[a]),r=W.vt.get(Math.floor(tx)+'/'+Math.floor(ty));if(!r||(r.state!==4&&r.stage<2))continue;}T.set(c,buildTunnel(c));return;}}
 
 // casas que o mapa não tem: telhados vistos na foto de satélite (cerâmica em qualquer lugar; telha cinza só em bairro residencial)
 function inResid(x,z){for(const r of W.resid)if(x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1&&inPoly(r.q,r.n,x,z))return true;return false;}
@@ -815,7 +864,7 @@ function applyTOD(){
   clouds.userData.mat.color.set(t.night>=1?0x2a3350:t.night>0?0xffc9a0:0xffffff);clouds.userData.mat.opacity=t.night>=1?0.35:0.9;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,hi?1.75:1.15));onResize();
   sunGlow.position.copy(SUNDIR).multiplyScalar(2700);sunGlow.visible=t.night<1;sunGlow.material.color.set(t.sun[0]);
-  envUpdate(t);if(envTex)envTex.dispose();envTex=pmrem.fromScene(envScene,0.012).texture;scene.environment=envTex;
+  TUNN.leaf.emissiveIntensity=t.night>=1?0:t.night>0?0.5:0.8;TUNN.leaf.needsUpdate=TUNN.bark.needsUpdate=true;envUpdate(t);if(envTex)envTex.dispose();envTex=pmrem.fromScene(envScene,0.012).texture;scene.environment=envTex;
 }
 
 /* =====================================================================
@@ -1819,7 +1868,7 @@ function syncMeshes(dt){const P=race.player;
   for(const c of race.cars){const m=c.mesh;const vis=!c.gone&&(c===P||Math.hypot(c.x-P.x,c.z-P.z)<420);m.visible=vis;carPose(c,vis);if(!vis)continue;m.position.set(c.x,c.y,c.z);m.rotation.set(-c.pitch,c.h,c.roll-(SPEC[c.type].lean||0)*c.steer*clamp(Math.abs(c.v)/SPEC[c.type].max,0,1));
     for(const w of m.userData.wheels)w.rotation.x+=c.v*dt/0.35;for(const f of m.userData.front)f.rotation.y=-c.steer*0.45;}
   ghostUpdate();fxUpdate(dt);
-  if(RT){updateChevrons(P.idx);updateRibbon(P.idx);updateLamps(P.idx);updateTrack(P.idx);}}
+  if(RT){updateChevrons(P.idx);updateRibbon(P.idx);updateLamps(P.idx);updateTrack(P.idx);tunnelStep(P.idx);}}
 const CAMS=['Câmera perto','Câmera longe','Vista aérea'];const _po={},_pi={};
 function camPose(o){const P=race.player,sp=SPEC[P.type],R=race,m=S.cam,lb=m!==2&&(keys.KeyB||touch.LB)&&S.state==='race',ch=R.camH+(lb?Math.PI:0),fw=lb?-1:1;
   const back=m===0?sp.cam+Math.abs(P.v)*0.03:m===1?sp.cam*2.1+3+Math.abs(P.v)*0.04:64,h=m===0?sp.ch:m===1?sp.ch*2.3:74,la=m===2?24:6;
